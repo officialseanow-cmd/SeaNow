@@ -291,8 +291,8 @@
 
       <!-- Floating Fish Hover Preview Popover -->
       <div id="fish-hover-preview" class="pointer-events-none fixed z-50 hidden w-64 rounded-2xl bg-white border border-mist-200 shadow-xl p-2.5">
-        <div class="w-full h-36 rounded-xl bg-white border border-mist-100 overflow-hidden flex items-center justify-center p-1.5">
-          <img id="fish-hover-img" src="" alt="" class="w-full h-full object-contain" />
+        <div class="w-full h-36 rounded-xl bg-mist-50 border border-mist-100 overflow-hidden flex items-center justify-center">
+          <img id="fish-hover-img" src="" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
         </div>
         <div class="mt-2 px-1 flex items-center justify-between gap-2">
           <span id="fish-hover-label" class="font-display font-bold text-xs text-water-900"></span>
@@ -992,22 +992,49 @@
       { id: 25, name: "Ashland Chequamegon Breakwall (WI)", lake: "SUPERIOR", lat: 46.5983, lng: -90.8753, access: "Bay Shoreline Pier", target: "Smallmouth Bass, Walleye, Brown Trout", rig: "Jerkbaits / Ned Rig", tip: "Shallower, warmer bay water produces world-class smallmouth action." }
     ];
 
-    // 2. STEP 1 FISH HOVER PREVIEW (VERIFIED TAXONOMIC SPECIES PHOTOS VIA WIKIPEDIA REST API)
-    const fishSpeciesTaxonomy = {
-      "Yellow Perch":    { sci: "Perca flavescens",          wiki: "Yellow_perch" },
-      "Walleye":         { sci: "Sander vitreus",            wiki: "Walleye" },
-      "Bluegill":        { sci: "Lepomis macrochirus",       wiki: "Bluegill" },
-      "Smallmouth Bass": { sci: "Micropterus dolomieu",      wiki: "Smallmouth_bass" },
-      "Coho Salmon":     { sci: "Oncorhynchus kisutch",      wiki: "Coho_salmon" },
-      "Chinook Salmon":  { sci: "Oncorhynchus tshawytscha",  wiki: "Chinook_salmon" },
-      "Lake Trout":      { sci: "Salvelinus namaycush",      wiki: "Lake_trout" },
-      "Channel Catfish": { sci: "Ictalurus punctatus",       wiki: "Channel_catfish" },
-      "Common Carp":     { sci: "Cyprinus carpio",           wiki: "Common_carp" },
-      "Lake Sturgeon":   { sci: "Acipenser fulvescens",      wiki: "Lake_sturgeon" }
+    // 2. STEP 1 FISH HOVER PREVIEW (10 VERIFIED, DISTINCT SPECIES PHOTOS)
+    const fishPreviewMedia = {
+      "Yellow Perch": {
+        sci: "Perca flavescens",
+        url: "https://upload.wikimedia.org/wikipedia/commons/7/7f/YellowPerch.jpg"
+      },
+      "Walleye": {
+        sci: "Sander vitreus",
+        url: "https://upload.wikimedia.org/wikipedia/commons/9/96/sander_vitreus.jpg"
+      },
+      "Bluegill": {
+        sci: "Lepomis macrochirus",
+        url: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Bluegill_fish_underwater.jpg"
+      },
+      "Smallmouth Bass": {
+        sci: "Micropterus dolomieu",
+        url: "https://upload.wikimedia.org/wikipedia/commons/b/b7/smallmouth_bass.jpg"
+      },
+      "Coho Salmon": {
+        sci: "Oncorhynchus kisutch",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Coho_salmon.jpg?width=480"
+      },
+      "Chinook Salmon": {
+        sci: "Oncorhynchus tshawytscha",
+        url: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Chinook_salmon_%2832849474990%29.jpg"
+      },
+      "Lake Trout": {
+        sci: "Salvelinus namaycush",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Trout_GLERL.jpg?width=480"
+      },
+      "Channel Catfish": {
+        sci: "Ictalurus punctatus",
+        url: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ictalurus_punctatus.jpg"
+      },
+      "Common Carp": {
+        sci: "Cyprinus carpio",
+        url: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Common_carp.jpg"
+      },
+      "Lake Sturgeon": {
+        sci: "Acipenser fulvescens",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_sturgeon.jpg?width=480"
+      }
     };
-
-    const resolvedFishPhotos = {};
-    let activeHoverFish = null;
 
     function positionFishPreview(e) {
       const box = document.getElementById('fish-hover-preview');
@@ -1024,61 +1051,36 @@
       box.style.top = `${top}px`;
     }
 
-    async function fetchSpeciesThumbnail(fishKey) {
-      if (resolvedFishPhotos[fishKey]) return resolvedFishPhotos[fishKey];
-      const spec = fishSpeciesTaxonomy[fishKey];
-      if (!spec) return null;
-      try {
-        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spec.wiki)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const thumbUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || null;
-        if (thumbUrl) {
-          resolvedFishPhotos[fishKey] = thumbUrl;
-          const pre = new Image();
-          pre.src = thumbUrl;
-        }
-        return thumbUrl;
-      } catch (err) {
-        return null;
-      }
-    }
-
     function initFishHoverPreview() {
       const box = document.getElementById('fish-hover-preview');
       const img = document.getElementById('fish-hover-img');
       const label = document.getElementById('fish-hover-label');
       const sci = document.getElementById('fish-hover-sci');
 
-      // Pre-fetch all 10 verified taxonomic species photos on page load
-      Object.keys(fishSpeciesTaxonomy).forEach(key => {
-        fetchSpeciesThumbnail(key);
+      // Preload all 10 verified species photos quietly for instant hover
+      Object.values(fishPreviewMedia).forEach(entry => {
+        const pre = new Image();
+        pre.referrerPolicy = "no-referrer";
+        pre.src = entry.url;
       });
 
       document.querySelectorAll('.fish-toggle').forEach(btn => {
         const fishKey = btn.getAttribute('data-fish');
-        const spec = fishSpeciesTaxonomy[fishKey];
-        if (!spec) return;
+        const media = fishPreviewMedia[fishKey];
+        if (!media) return;
 
-        btn.addEventListener('mouseenter', async (e) => {
-          activeHoverFish = fishKey;
-          label.textContent = btn.textContent.trim();
-          sci.textContent = spec.sci;
-          img.removeAttribute('src');
+        btn.addEventListener('mouseenter', (e) => {
+          img.src = media.url;
           img.alt = btn.textContent.trim();
+          label.textContent = btn.textContent.trim();
+          sci.textContent = media.sci;
           box.classList.remove('hidden');
           positionFishPreview(e);
-
-          const url = await fetchSpeciesThumbnail(fishKey);
-          if (url && activeHoverFish === fishKey) {
-            img.src = url;
-          }
         });
 
         btn.addEventListener('mousemove', positionFishPreview);
 
         btn.addEventListener('mouseleave', () => {
-          activeHoverFish = null;
           box.classList.add('hidden');
         });
       });
@@ -1165,10 +1167,11 @@
       if (mapBeginner) return;
       mapBeginner = L.map('map-beginner', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.5, -83.8], 6);
 
-      begStdLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
+      begStdLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        subdomains: 'abcd',
         className: 'pastel-water-tiles',
-        attribution: '© OpenStreetMap'
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
       }).addTo(mapBeginner);
 
       begSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1261,10 +1264,11 @@
       if (mapAdvanced) return;
       mapAdvanced = L.map('map-advanced', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.6, -84.0], 6);
 
-      advStdLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 18,
+      advStdLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        subdomains: 'abcd',
         className: 'pastel-water-tiles',
-        attribution: '© OpenStreetMap'
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
       }).addTo(mapAdvanced);
 
       advSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
