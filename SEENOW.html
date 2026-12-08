@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeaNow — Great Lakes Fishing & Catch Safety Guide</title>
+
+  <!-- Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            display: ['Plus Jakarta Sans', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            mist: {
+              50: '#F5FAFE',
+              100: '#E8F4FC',
+              200: '#CFE6F7',
+              300: '#A5D4F3',
+            },
+            water: {
+              400: '#38BDF8',
+              500: '#0EA5E9',
+              600: '#0284C7',
+              700: '#0369A1',
+              800: '#0C4A6E',
+              900: '#082F49',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet.js CSS & JS (Keyless CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F2F8FD;
+      color: #0F2940;
+      -webkit-font-smoothing: antialiased;
+    }
+    .water-hero-bg {
+      background: linear-gradient(180deg, #D9EEFB 0%, #EAF5FD 55%, #F2F8FD 100%);
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+    }
+    .aqua-card {
+      background: #FFFFFF;
+      border: 1px solid #D4E8F7;
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 30px -12px rgba(12, 74, 110, 0.08);
+    }
+    .aqua-card-hover {
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .aqua-card-hover:hover {
+      transform: translateY(-2px);
+      border-color: #7DD3FC;
+      box-shadow: 0 14px 34px -12px rgba(2, 132, 199, 0.16);
+    }
+    #map-beginner {
+      height: 460px;
+      width: 100%;
+      z-index: 10;
+      border-radius: 1rem;
+      background: #DCEEFB;
+    }
+    #map-advanced {
+      height: 540px;
+      width: 100%;
+      z-index: 10;
+      border-radius: 0.75rem;
+      background: #DCEEFB;
+    }
+    .pastel-water-tiles {
+      filter: saturate(85%) brightness(102%) contrast(96%);
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px;
+      border: 1px solid #CFE6F7;
+      box-shadow: 0 12px 28px rgba(8, 47, 73, 0.14);
+      font-family: 'Inter', sans-serif;
+      color: #0F2940;
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #EEF6FC; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #B8D9F2; border-radius: 9999px; }
+  </style>
+</head>
+<body class="selection:bg-sky-200 selection:text-water-900">
+
+  <!-- ================================================================= -->
+  <!-- TOP NAVIGATION BAR (CLEAN WATER THEME + ADVANCED TAB ON TOP RIGHT)-->
+  <!-- ================================================================= -->
+  <header class="sticky top-0 z-50 glass-nav border-b border-mist-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Brand -->
+      <button onclick="switchPage('BEGINNER')" class="flex items-center gap-2.5 text-left group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-water-700 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.2 0 2.8-2 5-2s2.8 2 5 2 2.8-2 5-2 2.8 2 3 2M3 10c2.2 0 2.8-2 5-2s2.8 2 5 2 2.8-2 5-2 2.8 2 3 2" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg tracking-tight text-water-900 block leading-none">SeaNow</span>
+          <span class="text-[11px] font-medium text-water-600">Great Lakes Guide</span>
+        </div>
+      </button>
+
+      <!-- Beginner Nav Links (Visible on Beginner Page) -->
+      <nav id="nav-beginner-links" class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+        <a href="#safe-to-eat" class="hover:text-water-600 transition">Safe to Eat</a>
+        <a href="#beginner-map" class="hover:text-water-600 transition">Where to Fish</a>
+        <a href="#common-fish" class="hover:text-water-600 transition">Common Fish</a>
+        <a href="#prep-rules" class="hover:text-water-600 transition">3 Prep Rules</a>
+        <a href="#our-story" class="hover:text-water-600 transition">Our Story</a>
+      </nav>
+
+      <!-- Advanced Nav Links (Visible on Advanced Page) -->
+      <nav id="nav-advanced-links" class="hidden md:hidden items-center gap-6 text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <a href="#adv-gis" class="hover:text-water-700 transition">25-Pier GIS</a>
+        <a href="#adv-pro-tactics" class="hover:text-water-700 transition">Pro Tactics</a>
+        <a href="#adv-seasons" class="hover:text-water-700 transition">Bite Matrix</a>
+        <a href="#adv-rigs" class="hover:text-water-700 transition">Rigs</a>
+        <a href="#adv-species" class="hover:text-water-700 transition">25 Species</a>
+      </nav>
+
+      <!-- Top Right Controls: Return Home / Advanced Tab -->
+      <div class="flex items-center gap-2.5">
+        <button id="btn-home-tab" onclick="switchPage('BEGINNER')" class="hidden px-3.5 py-2 text-xs font-semibold text-water-800 bg-mist-100 hover:bg-mist-200 border border-mist-200 rounded-full transition">
+          ← Beginner Guide
+        </button>
+        <button id="btn-advanced-tab" onclick="switchPage('ADVANCED')" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-water-800 hover:bg-water-900 rounded-full shadow-sm transition flex items-center gap-2">
+          <span>Advanced</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ================================================================= -->
+  <!-- PAGE 1: NEW BEGINNER-FRIENDLY MAIN PAGE                           -->
+  <!-- ================================================================= -->
+  <main id="page-beginner">
+
+    <!-- SOFT WATER HERO -->
+    <section class="water-hero-bg pt-14 pb-16 px-4 sm:px-6 relative overflow-hidden">
+      <div class="max-w-4xl mx-auto text-center relative z-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-mist-200 text-xs font-semibold text-water-700 shadow-sm mb-5">
+          <span>Superior • Michigan • Huron • Erie • Ontario</span>
+        </div>
+        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-water-900 tracking-tight leading-[1.1]">
+          Fish the Great Lakes safely, <span class="text-water-600">without the guesswork.</span>
+        </h1>
+        <p class="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          Everything a beginner needs in one calm place: check which fish are safe to eat, find easy public piers with railings, and learn how to keep your catch fresh.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="#safe-to-eat" class="w-full sm:w-auto px-6 py-3.5 text-sm font-semibold text-white bg-water-600 hover:bg-water-700 rounded-full shadow-md shadow-sky-600/20 transition">
+            Check If a Fish Is Safe to Eat
+          </a>
+          <a href="#beginner-map" class="w-full sm:w-auto px-6 py-3.5 text-sm font-semibold text-water-800 bg-white hover:bg-mist-50 border border-mist-200 rounded-full shadow-sm transition">
+            Find a Beginner Pier on the Map
+          </a>
+        </div>
+      </div>
+
+      <!-- Subtle Water Wave SVG Divider -->
+      <div class="absolute bottom-0 inset-x-0 pointer-events-none leading-none">
+        <svg class="w-full h-10 sm:h-14 text-[#F2F8FD]" preserveAspectRatio="none" viewBox="0 0 1440 74" fill="currentColor">
+          <path d="M0,32 C240,74 480,0 720,32 C960,64 1200,10 1440,36 L1440,74 L0,74 Z"></path>
+        </svg>
+      </div>
+    </section>
+
+    <!-- SECTION 1: CONSUMPTION ADVISORY (DISPLAYED ON TOP OF TOGGLES) -->
+    <section id="safe-to-eat" class="py-10 sm:py-14 px-4 sm:px-6 max-w-5xl mx-auto">
+      <div class="text-center mb-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-water-600">Step 1 • Eat Safe Fish Checker</span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-water-900 mt-1">Is Your Catch Safe to Eat?</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          Tap the options below—your live safety guideline updates immediately right at the top.
+        </p>
+      </div>
+
+      <div class="aqua-card overflow-hidden">
+        <!-- LIVE ADVISORY DISPLAY ON TOP OF THE TOGGLES -->
+        <div id="beg-advisory-banner" class="p-6 sm:p-8 bg-emerald-50 border-b border-emerald-200 transition-colors duration-200">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div id="beg-adv-icon" class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+                ✓
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="beg-adv-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white">
+                    Safe to Eat
+                  </span>
+                  <span id="beg-adv-summary-tag" class="text-xs font-semibold text-emerald-900/70">
+                    Yellow Perch • Lake Michigan • Under 14"
+                  </span>
+                </div>
+                <h3 id="beg-adv-headline" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  Up to 4–8 Meals Per Month
+                </h3>
+                <p id="beg-adv-desc" class="text-sm text-slate-700 mt-1.5 leading-relaxed max-w-2xl">
+                  One of the cleanest, safest fish in the Great Lakes. Keep on ice right after catching, remove the skin, and cook until flaky.
+                </p>
+              </div>
+            </div>
+            <div class="bg-white/80 backdrop-blur border border-black/5 rounded-xl p-3.5 text-xs shrink-0 md:w-56">
+              <div class="font-bold text-slate-800 uppercase tracking-wider text-[10px] mb-1">Quick Prep Tip</div>
+              <p id="beg-adv-prep" class="text-slate-600 leading-relaxed">
+                Keep on crushed ice (never a warm stringer) and trim belly fat before cooking.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE TOGGLES BELOW THE ADVISORY -->
+        <div class="p-6 sm:p-8 space-y-6 bg-white">
+          <!-- Toggle Row 1: Fish Species -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Choose Your Fish</label>
+            <div class="flex flex-wrap gap-2" id="toggle-fish-group">
+              <button type="button" data-fish="Yellow Perch" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-water-600 text-white shadow-sm transition">Yellow Perch</button>
+              <button type="button" data-fish="Walleye" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Walleye</button>
+              <button type="button" data-fish="Bluegill" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Bluegill / Sunfish</button>
+              <button type="button" data-fish="Smallmouth Bass" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Smallmouth Bass</button>
+              <button type="button" data-fish="Coho Salmon" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Coho / Steelhead</button>
+              <button type="button" data-fish="Chinook Salmon" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">King Salmon</button>
+              <button type="button" data-fish="Lake Trout" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Lake Trout</button>
+              <button type="button" data-fish="Channel Catfish" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Catfish</button>
+              <button type="button" data-fish="Common Carp" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Common Carp</button>
+              <button type="button" data-fish="Lake Sturgeon" class="fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Lake Sturgeon</button>
+            </div>
+          </div>
+
+          <!-- Toggle Row 2: Great Lake + Size + Who's Eating -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-mist-100">
+            <!-- Lake Toggle -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Which Great Lake?</label>
+              <div class="flex flex-wrap gap-1.5" id="toggle-lake-group">
+                <button type="button" data-lake="Lake Michigan" class="lake-toggle px-3 py-1.5 rounded-lg text-xs font-semibold bg-water-600 text-white transition">Michigan</button>
+                <button type="button" data-lake="Lake Erie" class="lake-toggle px-3 py-1.5 rounded-lg text-xs font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Erie</button>
+                <button type="button" data-lake="Lake Superior" class="lake-toggle px-3 py-1.5 rounded-lg text-xs font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Superior</button>
+                <button type="button" data-lake="Lake Huron" class="lake-toggle px-3 py-1.5 rounded-lg text-xs font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Huron</button>
+                <button type="button" data-lake="Lake Ontario" class="lake-toggle px-3 py-1.5 rounded-lg text-xs font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition">Ontario</button>
+              </div>
+            </div>
+
+            <!-- Fish Size Toggle -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Approximate Size</label>
+              <div class="inline-flex bg-mist-100 p-1 rounded-xl w-full" id="toggle-size-group">
+                <button type="button" data-size="under14" class="size-toggle flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-water-900 shadow-sm transition">Under 14"</button>
+                <button type="button" data-size="14to22" class="size-toggle flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-water-900 transition">14"–22"</button>
+                <button type="button" data-size="over22" class="size-toggle flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-water-900 transition">Over 22"</button>
+              </div>
+            </div>
+
+            <!-- Diner Toggle -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">4. Who Is Eating?</label>
+              <div class="inline-flex bg-mist-100 p-1 rounded-xl w-full" id="toggle-pop-group">
+                <button type="button" data-pop="general" class="pop-toggle flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-water-900 shadow-sm transition">General Adult</button>
+                <button type="button" data-pop="sensitive" class="pop-toggle flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-water-900 transition">Kids / Pregnant</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: EASY BEGINNER PIER MAP -->
+    <section id="beginner-map" class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-water-600">Step 2 • Verified Public Spots</span>
+          <h2 class="font-display text-3xl font-bold text-water-900 mt-1">Easy Places to Cast From Shore</h2>
+          <p class="text-sm text-slate-600 mt-1">Tap any blue dot to see beginner-friendly public piers with flat walkways and easy parking.</p>
+        </div>
+
+        <!-- Simple Lake Filter Pills -->
+        <div class="flex flex-wrap gap-1.5" id="beg-map-filters">
+          <button onclick="filterBeginnerMap('ALL')" data-basin="ALL" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-water-600 text-white shadow-sm transition">All 5 Lakes</button>
+          <button onclick="filterBeginnerMap('MICHIGAN')" data-basin="MICHIGAN" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Michigan</button>
+          <button onclick="filterBeginnerMap('ERIE')" data-basin="ERIE" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Erie</button>
+          <button onclick="filterBeginnerMap('HURON')" data-basin="HURON" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Huron</button>
+          <button onclick="filterBeginnerMap('ONTARIO')" data-basin="ONTARIO" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Ontario</button>
+          <button onclick="filterBeginnerMap('SUPERIOR')" data-basin="SUPERIOR" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Superior</button>
+        </div>
+      </div>
+
+      <div class="aqua-card p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Map Canvas -->
+        <div class="lg:col-span-8 relative">
+          <div id="map-beginner"></div>
+          <div class="absolute top-3 right-3 z-20 flex bg-white/95 backdrop-blur border border-mist-200 rounded-full p-1 text-[11px] font-semibold shadow-sm">
+            <button id="beg-map-std" onclick="switchBeginnerTile('STD')" class="px-3 py-1 rounded-full bg-water-600 text-white transition">Map</button>
+            <button id="beg-map-sat" onclick="switchBeginnerTile('SAT')" class="px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition">Satellite</button>
+          </div>
+        </div>
+
+        <!-- Simple Beginner Spot Card -->
+        <div class="lg:col-span-4 bg-mist-50 rounded-2xl p-6 border border-mist-200/80 flex flex-col justify-between">
+          <div>
+            <span id="beg-spot-lake" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-water-800 text-[11px] font-bold uppercase tracking-wider">
+              Lake Michigan
+            </span>
+            <h3 id="beg-spot-name" class="font-display text-2xl font-bold text-water-900 mt-2">
+              Grand Haven South Pier (MI)
+            </h3>
+            <p id="beg-spot-tip" class="text-sm text-slate-600 mt-3 leading-relaxed">
+              Iconic beginner pier with wide paved walkways, safety railings, and nearby bait shops. Avoid walking out during big wave warnings.
+            </p>
+
+            <div class="mt-5 space-y-3">
+              <div class="bg-white p-3.5 rounded-xl border border-mist-200/70">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-water-600 block">Footing & Access</span>
+                <span id="beg-spot-access" class="text-sm font-semibold text-water-900">Railed Concrete Deck</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-mist-200/70">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-water-600 block">Most Likely Catch</span>
+                <span id="beg-spot-target" class="text-sm font-semibold text-water-900">Yellow Perch, Steelhead, Salmon</span>
+              </div>
+              <div class="bg-white p-3.5 rounded-xl border border-mist-200/70">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-water-600 block">Simple Starter Setup</span>
+                <span id="beg-spot-rig" class="text-sm font-semibold text-water-900">Worm or minnow on a drop-shot rig</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-mist-200 flex items-center justify-between text-xs text-slate-500">
+            <span>Showing 25 verified public spots</span>
+            <button onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">Full GIS List →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TOP 6 FISH BEGINNERS ACTUALLY CATCH -->
+    <section id="common-fish" class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-water-600">Step 3 • Know What's on Your Line</span>
+          <h2 class="font-display text-3xl font-bold text-water-900 mt-1">6 Most Common Beginner Catches</h2>
+          <p class="text-sm text-slate-600 mt-1">Click any fish to instantly check its safety rating at the top.</p>
+        </div>
+        <button onclick="switchPage('ADVANCED', 'adv-species')" class="text-sm font-semibold text-water-700 hover:text-water-900 flex items-center gap-1">
+          View all 25 Great Lakes species in Advanced <span>→</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Card 1 -->
+        <div onclick="jumpToFishAdvisory('Yellow Perch')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-water-600">Lakes Michigan, Erie, Huron</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Best Eating</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Yellow Perch</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              The #1 beginner fish. Travels in schools right next to piers and bites simple worms or minnows. Very clean, mild white fillets.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-water-600">Check Safety Advisory ↑</div>
+        </div>
+
+        <!-- Card 2 -->
+        <div onclick="jumpToFishAdvisory('Walleye')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-water-600">Lake Erie & Saginaw Bay</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Great Eating</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Walleye</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Bites best at sunrise and sunset. Keep fish between 15–20 inches for the cleanest meat and release giant trophy breeders.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-water-600">Check Safety Advisory ↑</div>
+        </div>
+
+        <!-- Card 3 -->
+        <div onclick="jumpToFishAdvisory('Bluegill')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-water-600">All Protected Marinas</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Kid Friendly</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Bluegill & Sunfish</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Guaranteed action around harbor docks with a simple bobber and redworm. Very low contaminant risk across every lake.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-water-600">Check Safety Advisory ↑</div>
+        </div>
+
+        <!-- Card 4 -->
+        <div onclick="jumpToFishAdvisory('Smallmouth Bass')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-water-600">Rocky Piers (All 5 Lakes)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-water-800">Catch & Release</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Smallmouth Bass</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Hard-fighting, acrobatic fish that hang right near pier rocks. Release them gently so they keep thriving in local waters.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-water-600">Check Safety Advisory ↑</div>
+        </div>
+
+        <!-- Card 5 -->
+        <div onclick="jumpToFishAdvisory('Coho Salmon')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-water-600">Michigan, Superior, Ontario</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Trim Fat First</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Coho Salmon & Steelhead</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Move right up to river piers in spring and fall. Delicious when bled immediately on ice and skinned before grilling.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-water-600">Check Safety Advisory ↑</div>
+        </div>
+
+        <!-- Card 6 -->
+        <div onclick="jumpToFishAdvisory('Common Carp')" class="aqua-card aqua-card-hover p-6 cursor-pointer flex flex-col justify-between border-rose-200/80">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-rose-600">Warm Harbors & Bays</span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Do Not Eat</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900">Common Carp</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Large bottom-feeders that absorb industrial pollutants from lake mud. Fun to fight, but always put them back—never cook them.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-mist-100 text-xs font-semibold text-rose-600">See Why in Advisory ↑</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: 3 SIMPLE RULES TO STAY SAFE & RESPECTFUL -->
+    <section id="prep-rules" class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="bg-gradient-to-br from-water-800 to-water-900 rounded-3xl p-8 sm:p-12 text-white shadow-lg">
+        <div class="max-w-2xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-sky-300">Zero Food Poisoning</span>
+          <h2 class="font-display text-3xl font-bold mt-1">3 Simple Rules Before You Cook</h2>
+          <p class="text-sm text-sky-100/80 mt-2">
+            Most fishing-related stomach bugs come from warm water spoilage or eating fatty skin where toxins sit. Stick to these three habits:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-6">
+            <div class="w-9 h-9 rounded-full bg-sky-400/20 text-sky-300 font-display font-bold flex items-center justify-center mb-4">1</div>
+            <h3 class="font-display font-bold text-lg">Put It on Ice Right Away</h3>
+            <p class="text-sm text-sky-100/80 mt-2 leading-relaxed">
+              Never leave a fish hanging on a stringer in warm summer shore water. Bring a cooler with crushed ice so bacteria can't multiply.
+            </p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-6">
+            <div class="w-9 h-9 rounded-full bg-sky-400/20 text-sky-300 font-display font-bold flex items-center justify-center mb-4">2</div>
+            <h3 class="font-display font-bold text-lg">Skin It & Trim Belly Fat</h3>
+            <p class="text-sm text-sky-100/80 mt-2 leading-relaxed">
+              Chemicals like PCBs live in fish fat, not the clean white meat. Peeling the skin and trimming the thin belly flap removes up to 50% of toxins.
+            </p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-6">
+            <div class="w-9 h-9 rounded-full bg-sky-400/20 text-sky-300 font-display font-bold flex items-center justify-center mb-4">3</div>
+            <h3 class="font-display font-bold text-lg">Grill or Bake to 145°F</h3>
+            <p class="text-sm text-sky-100/80 mt-2 leading-relaxed">
+              Cook on a rack so fat drips away, discard pan juices, and check that the center turns opaque and flakes easily with a fork.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ORIGIN STORY & STATE LICENSING -->
+    <section id="our-story" class="py-12 px-4 sm:px-6 max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Story -->
+        <div class="lg:col-span-7 aqua-card p-8 sm:p-10 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-water-600">Why We Built SeaNow</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">Our Story</h2>
+            <div class="mt-4 space-y-3.5 text-sm sm:text-base text-slate-600 leading-relaxed">
+              <p>
+                Years ago on a family trip, we decided to try our hand at fishing because our rental sat right on the water. We were completely winging it; we had no idea what species were out there, when to cast, or what was safe.
+              </p>
+              <p>
+                We started late in the afternoon, caught next to nothing, and the single fish my brother managed to land and cook left him with severe food poisoning. We were completely unprepared.
+              </p>
+              <p class="font-semibold text-water-900">
+                We built SeaNow so no one else has to learn that lesson the hard way.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Licensing Card -->
+        <div class="lg:col-span-5 aqua-card p-8 sm:p-10 bg-mist-100/60 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-water-600">Fish Respectfully & Legally</span>
+            <h3 class="font-display text-2xl font-bold text-water-900 mt-1">Grab Your State License</h3>
+            <p class="text-sm text-slate-600 mt-2">
+              Every Great Lakes state requires a fishing license for adults. Fees directly fund clean water testing and fish habitats.
+            </p>
+
+            <div class="mt-5 space-y-2.5">
+              <a href="https://www.mdnr-elicense.com" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+                <span>Michigan DNR License</span>
+                <span class="text-water-600">→</span>
+              </a>
+              <a href="https://ohiodnr.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+                <span>Ohio DNR License</span>
+                <span class="text-water-600">→</span>
+              </a>
+              <a href="https://dnr.wisconsin.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+                <span>Wisconsin DNR License</span>
+                <span class="text-water-600">→</span>
+              </a>
+              <a href="https://dec.ny.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+                <span>New York DEC License</span>
+                <span class="text-water-600">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEGINNER FOOTER -->
+    <footer class="border-t border-mist-200 bg-white py-10 px-4 sm:px-6 text-xs text-slate-500 mt-8">
+      <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <strong class="text-water-900 font-display text-sm">SeaNow</strong> — Great Lakes Safe Fishing Guide. Always verify local state health notices before eating your catch.
+        </div>
+        <button onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">
+          Experienced angler? Open the Advanced Terminal →
+        </button>
+      </div>
+    </footer>
+  </main>
+
+
+  <!-- ================================================================= -->
+  <!-- PAGE 2: ADVANCED PRO ANGLER PAGE (PREVIOUS DEEP-DIVE MAIN + PRO)  -->
+  <!-- ================================================================= -->
+  <div id="page-advanced" class="hidden pb-20">
+
+    <!-- ADVANCED HERO & 5-BASIN HYDROGRAPHIC TELEMETRY -->
+    <section class="bg-gradient-to-b from-water-900 to-water-800 text-white pt-12 pb-14 px-4 sm:px-6 border-b border-water-700">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 font-mono text-[11px] text-sky-300 mb-4">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span>ADVANCED BASIN TERMINAL // DAILY & WEEKLY ANGLERS</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight">
+              Great Lakes Hydrographic & Pro Angling Hub
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-sky-100/80 leading-relaxed">
+              Full technical GIS pier coordinates, bathymetric shelf breaks, thermocline upwelling mechanics, downrigger/sonar calibration, seasonal migration matrices, and the complete 25-species biological index.
+            </p>
+          </div>
+          <button onclick="switchPage('BEGINNER')" class="self-start lg:self-end px-5 py-2.5 text-xs font-semibold text-water-900 bg-mist-100 hover:bg-white rounded-full shadow-sm transition shrink-0">
+            ← Back to Beginner Main Page
+          </button>
+        </div>
+
+        <!-- 5-BASIN HYDROGRAPHIC STRIP -->
+        <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <button onclick="filterAdvancedBasin('SUPERIOR')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+            <div class="font-mono text-[10px] text-sky-300">BASIN 01 // OLIGOTROPHIC</div>
+            <div class="font-display font-bold text-base text-white mt-1">Lake Superior</div>
+            <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
+              <span>MAX 1,332 FT</span>
+              <span class="text-emerald-300">4 PIERS</span>
+            </div>
+          </button>
+
+          <button onclick="filterAdvancedBasin('MICHIGAN')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+            <div class="font-mono text-[10px] text-sky-300">BASIN 02 // SALMONID CORE</div>
+            <div class="font-display font-bold text-base text-white mt-1">Lake Michigan</div>
+            <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
+              <span>MAX 923 FT</span>
+              <span class="text-emerald-300">6 PIERS</span>
+            </div>
+          </button>
+
+          <button onclick="filterAdvancedBasin('HURON')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+            <div class="font-mono text-[10px] text-sky-300">BASIN 03 // 30K ISLANDS</div>
+            <div class="font-display font-bold text-base text-white mt-1">Lake Huron</div>
+            <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
+              <span>MAX 750 FT</span>
+              <span class="text-emerald-300">4 PIERS</span>
+            </div>
+          </button>
+
+          <button onclick="filterAdvancedBasin('ERIE')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+            <div class="font-mono text-[10px] text-sky-300">BASIN 04 // WALLEYE CAPITAL</div>
+            <div class="font-display font-bold text-base text-white mt-1">Lake Erie</div>
+            <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
+              <span>MAX 210 FT</span>
+              <span class="text-emerald-300">6 PIERS</span>
+            </div>
+          </button>
+
+          <button onclick="filterAdvancedBasin('ONTARIO')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition col-span-2 sm:col-span-1">
+            <div class="font-mono text-[10px] text-sky-300">BASIN 05 // TROPHY TRIBS</div>
+            <div class="font-display font-bold text-base text-white mt-1">Lake Ontario</div>
+            <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
+              <span>MAX 802 FT</span>
+              <span class="text-emerald-300">5 PIERS</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED MODULE 1: 25-STATION GIS CONSOLE -->
+    <section id="adv-gis" class="py-12 px-4 sm:px-6 max-w-7xl mx-auto">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold text-water-600 uppercase">01 // Geospatial Pier & Channel Telemetry</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">25-Station Basin GIS Console</h2>
+        </div>
+        <div class="inline-flex flex-wrap bg-white p-1 rounded-xl border border-mist-200 text-xs font-semibold shadow-sm">
+          <button onclick="filterAdvancedBasin('ALL')" data-adv-basin="ALL" class="adv-basin-pill px-3 py-1.5 rounded-lg bg-water-700 text-white transition">All (25)</button>
+          <button onclick="filterAdvancedBasin('SUPERIOR')" data-adv-basin="SUPERIOR" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Superior</button>
+          <button onclick="filterAdvancedBasin('MICHIGAN')" data-adv-basin="MICHIGAN" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Michigan</button>
+          <button onclick="filterAdvancedBasin('HURON')" data-adv-basin="HURON" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Huron</button>
+          <button onclick="filterAdvancedBasin('ERIE')" data-adv-basin="ERIE" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Erie</button>
+          <button onclick="filterAdvancedBasin('ONTARIO')" data-adv-basin="ONTARIO" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Ontario</button>
+        </div>
+      </div>
+
+      <div class="aqua-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-8 relative border-b lg:border-b-0 lg:border-r border-mist-200 p-3 bg-white">
+          <div id="map-advanced"></div>
+          <div class="absolute top-6 right-6 z-20 flex bg-white/95 backdrop-blur border border-mist-200 rounded-full p-1 text-[11px] font-mono shadow-sm">
+            <button id="adv-map-std" onclick="switchAdvancedTile('STD')" class="px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition">HYDRO MAP</button>
+            <button id="adv-map-sat" onclick="switchAdvancedTile('SAT')" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition">SATELLITE</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col h-[564px] bg-mist-50">
+          <!-- Selected Station Telemetry -->
+          <div class="p-5 bg-white border-b border-mist-200">
+            <div class="flex items-center justify-between font-mono text-[11px]">
+              <span id="adv-insp-lake" class="text-water-700 font-bold uppercase">LAKE MICHIGAN</span>
+              <span id="adv-insp-coords" class="text-slate-500">43.0577° N, 86.2573° W</span>
+            </div>
+            <h3 id="adv-insp-name" class="font-display text-lg font-bold text-water-900 mt-1">Grand Haven South Pier (MI)</h3>
+            <p id="adv-insp-tip" class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Iconic beginner pier with paved walkways and nearby bait shops. Stay off during high gale waves.
+            </p>
+            <div class="grid grid-cols-2 gap-2.5 mt-3 pt-3 border-t border-mist-100 text-xs">
+              <div>
+                <span class="font-mono text-[10px] uppercase text-slate-400 block">TARGET SPECIES</span>
+                <strong id="adv-insp-target" class="text-water-900">Yellow Perch, Steelhead</strong>
+              </div>
+              <div>
+                <span class="font-mono text-[10px] uppercase text-slate-400 block">OPTIMAL RIG</span>
+                <strong id="adv-insp-rig" class="text-water-600">Drop-Shot / Heavy Spoon</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-4 py-2 border-b border-mist-200 bg-mist-100/70 flex justify-between font-mono text-[10px] text-slate-500 uppercase">
+            <span>Station Directory</span>
+            <span>Click to FlyTo</span>
+          </div>
+          <div id="adv-pier-list" class="flex-1 overflow-y-auto custom-scrollbar divide-y divide-mist-200/70"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED MODULE 2: PRO ANGLER HYDROGRAPHY, SONAR & KNOTS -->
+    <section id="adv-pro-tactics" class="py-12 px-4 sm:px-6 max-w-7xl mx-auto border-t border-mist-200">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-semibold text-water-600 uppercase">02 // High-Frequency & Tournament Operations</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">Offshore Structure, Thermoclines & Electronics</h2>
+        <p class="text-sm text-slate-600 mt-1">Technical playbook engineered for experienced anglers fishing multiple days per week across changing lake conditions.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pro Card 1 -->
+        <div class="aqua-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-water-600 pb-3 border-b border-mist-100">
+              <span>MODULE A // BATHYMETRY & CONTOURS</span>
+              <span>SIDE-SCAN / 200KHZ</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900 mt-4">Pelagic Shelf Breaks & Submerged Moraines</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Resident apex predators pin themselves to underwater glacial drumlins, limestone shelves, and primary 45-to-80 ft depth transitions rather than roaming barren basin flats.
+            </p>
+            <div class="mt-4 space-y-2.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Hard-to-Soft Transition Seams:</strong>
+                <span class="text-slate-600">Target boundaries where soft silt meets 2B limestone rubble or zebra-mussel encrusted bedrock. Walleye and lake trout stage tightly on the hard edge.</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Submerged Canyon Pinch Points:</strong>
+                <span class="text-slate-600">In Huron and Michigan, bathymetric funnels accelerate wind-driven currents, pinning zooplankton and alewives against upward walls where staging salmon feed.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro Card 2 -->
+        <div class="aqua-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-water-600 pb-3 border-b border-mist-100">
+              <span>MODULE B // THERMAL DYNAMICS</span>
+              <span>UPWELLING & TURBIDITY</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900 mt-4">Thermocline Seams & Wind-Driven Upwellings</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              During summer stratification, the 52°F–55°F thermocline dictates pelagic depth. Persistent offshore winds flip water columns rapidly, bringing deep coldwater fish into casting range.
+            </p>
+            <div class="mt-4 space-y-2.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">The 15-Knot Offshore Flip:</strong>
+                <span class="text-slate-600">When sustained west/south winds push warm epilimnion water away from Western Lake Michigan or Marquette piers, 48°F bottom water surges inshore—triggering summer King & Lake Trout pier bites.</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Mudline & Secchi Disk Ambush Edges:</strong>
+                <span class="text-slate-600">Post-storm tributary runoff forms sharp turbidity walls. Work lures strictly along the stained/clear seam where walleye and brown trout ambush disoriented baitfish.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro Card 3 -->
+        <div class="aqua-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-water-600 pb-3 border-b border-mist-100">
+              <span>MODULE C // ELECTRONICS & TROLLING</span>
+              <span>DOWNRIGGER PROBES</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900 mt-4">800kHz Side-Imaging & Sub-Surface Speed Calibration</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Surface GPS speed frequently contradicts actual lure speed at 60 feet due to subsurface undertows. Calibrate presentations via downrigger speed-and-temp probes.
+            </p>
+            <div class="mt-4 space-y-2.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Target Speed Brackets:</strong>
+                <span class="text-slate-600">Lake Trout: 1.8–2.2 mph ball speed; Chinook & Coho Spoons: 2.3–2.7 mph; Flasher-Fly Combos: 2.1–2.5 mph; Leadcore Walleye Harnesses: 1.3–1.7 mph.</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Diver & Copper Deployment:</strong>
+                <span class="text-slate-600">Run 300-ft 45 lb copper lines on inline planer boards outside your Dipsy Diver spread to target line-shy steelhead and high-suspended Kings outside boat wake cones.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pro Card 4 -->
+        <div class="aqua-card p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between font-mono text-[11px] text-water-600 pb-3 border-b border-mist-100">
+              <span>MODULE D // LINE-TO-LEADER SYSTEMS</span>
+              <span>ZERO-SLIP KNOTS</span>
+            </div>
+            <h3 class="font-display text-xl font-bold text-water-900 mt-4">Modified FG Knot & Zebra-Mussel Shock Leaders</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Casting heavy hardware over razor-sharp dreissenid mussel colonies demands abrasion-resistant fluorocarbon shock leaders joined with micro-guide-safe connections.
+            </p>
+            <div class="mt-4 space-y-2.5 text-xs">
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">20-Wrap FG Tension Spec:</strong>
+                <span class="text-slate-600">Execute 20 alternating tensioned wraps of 15–20 lb braid around 12–15 lb fluorocarbon, lock with 3 alternating half-hitches and a Rizzuto finish for near-100% linear strength.</span>
+              </div>
+              <div class="p-3.5 rounded-xl bg-mist-50 border border-mist-200/80">
+                <strong class="text-water-900 block mb-0.5">Clarity-Adjusted Leader Sizing:</strong>
+                <span class="text-slate-600">Drop to 8–10 lb pure fluorocarbon in 30-ft visibility Lake Superior/Huron bays; step up to 20 lb abrasion-guard leaders during night Erie walleye or fall Ontario Chinook runs.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED MODULE 3: SEASONAL BITE MATRIX -->
+    <section id="adv-seasons" class="py-12 px-4 sm:px-6 max-w-7xl mx-auto border-t border-mist-200">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs font-semibold text-water-600 uppercase">03 // Chronological Inshore & Nearshore Movements</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">Quarterly Great Lakes Bite Matrix</h2>
+        </div>
+        <div class="inline-flex bg-white p-1 rounded-xl border border-mist-200 text-xs font-semibold shadow-sm">
+          <button onclick="setAdvSeason('SPRING')" data-season="SPRING" class="adv-season-btn px-3.5 py-1.5 rounded-lg bg-water-700 text-white transition">Spring</button>
+          <button onclick="setAdvSeason('SUMMER')" data-season="SUMMER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Summer</button>
+          <button onclick="setAdvSeason('FALL')" data-season="FALL" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Fall</button>
+          <button onclick="setAdvSeason('WINTER')" data-season="WINTER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Winter</button>
+        </div>
+      </div>
+      <div id="adv-season-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ADVANCED MODULE 4: RIG BLUEPRINTS -->
+    <section id="adv-rigs" class="py-12 px-4 sm:px-6 max-w-7xl mx-auto border-t border-mist-200">
+      <div class="mb-8">
+        <span class="font-mono text-xs font-semibold text-water-600 uppercase">04 // Terminal Tackle Blueprints</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">Standardized Great Lakes Pier & Harbor Rigs</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="aqua-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-semibold text-emerald-700 pb-3 border-b border-mist-100 flex justify-between">
+              <span>SPEC 01 // VERTICAL BOTTOM</span>
+              <span>LOW SNAG</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-water-900 mt-3">Double Drop-Shot Perch/Whitefish Rig</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              Suspends two #6 baitholder hooks 8" and 18" above a terminal 1/2 oz bell sinker. Elevates emerald shiners cleanly above mussel-crusted rocks.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-mist-100 font-mono text-[11px] text-slate-500 space-y-1">
+            <div class="flex justify-between"><span>LINE:</span><span class="text-water-800 font-semibold">8 lb Fluorocarbon</span></div>
+            <div class="flex justify-between"><span>BAIT:</span><span class="text-water-800 font-semibold">Emerald Shiners / Waxworms</span></div>
+          </div>
+        </div>
+
+        <div class="aqua-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-semibold text-water-700 pb-3 border-b border-mist-100 flex justify-between">
+              <span>SPEC 02 // DISTANCE SEARCH</span>
+              <span>HIGH WIND CUT</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-water-900 mt-3">Heavy Hardware Spoon / Suspending Stickbait</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              2/5 oz to 3/4 oz Little Cleo, Kastmaster, or Husky Jerk tied to a ball-bearing snap swivel. Punches through 15-knot onshore winds for staging salmon and night walleye.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-mist-100 font-mono text-[11px] text-slate-500 space-y-1">
+            <div class="flex justify-between"><span>LINE:</span><span class="text-water-800 font-semibold">15 lb Braid + 12 lb Fluoro</span></div>
+            <div class="flex justify-between"><span>CADENCE:</span><span class="text-water-800 font-semibold">8-Sec Count, Slow Sweep</span></div>
+          </div>
+        </div>
+
+        <div class="aqua-card p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-[11px] font-semibold text-amber-700 pb-3 border-b border-mist-100 flex justify-between">
+              <span>SPEC 03 // FIXED SUSPENSION</span>
+              <span>ZERO ROCK CONTACT</span>
+            </div>
+            <h3 class="font-display text-lg font-bold text-water-900 mt-3">Center-Pin / Sliding Slip-Bobber Rig</h3>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+              String bobber-stop knot passes smoothly through guides, suspending spawn sacs or leeches 10–16 ft deep along channel pilings with zero snag exposure.
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-mist-100 font-mono text-[11px] text-slate-500 space-y-1">
+            <div class="flex justify-between"><span>LINE:</span><span class="text-water-800 font-semibold">10 lb Floating Mono</span></div>
+            <div class="flex justify-between"><span>BAIT:</span><span class="text-water-800 font-semibold">Spawn Sac / Leech / Jig</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADVANCED MODULE 5: COMPLETE 25 SPECIES BIOLOGICAL INDEX -->
+    <section id="adv-species" class="py-12 px-4 sm:px-6 max-w-7xl mx-auto border-t border-mist-200">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="font-mono text-xs font-semibold text-water-600 uppercase">05 // Complete Biological & Advisory Vault</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">All 25 Great Lakes Fish Species</h2>
+          <p class="text-sm text-slate-600 mt-1">Search by species or lake, or filter by trophic tier.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input type="text" id="adv-species-search" placeholder="Search 25 species..." class="bg-white border border-mist-200 rounded-xl px-4 py-2 text-xs text-water-900 placeholder-slate-400 focus:outline-none focus:border-water-500" />
+          <div class="inline-flex bg-white p-1 rounded-xl border border-mist-200 text-xs font-semibold shadow-sm">
+            <button type="button" data-tier="ALL" class="adv-tier-btn px-3 py-1 rounded-lg bg-water-700 text-white transition">All (25)</button>
+            <button type="button" data-tier="1" class="adv-tier-btn px-3 py-1 rounded-lg text-slate-600 hover:text-water-900 transition">Panfish (8)</button>
+            <button type="button" data-tier="2" class="adv-tier-btn px-3 py-1 rounded-lg text-slate-600 hover:text-water-900 transition">Salmonids (9)</button>
+            <button type="button" data-tier="3" class="adv-tier-btn px-3 py-1 rounded-lg text-slate-600 hover:text-water-900 transition">Benthic/Apex (8)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="adv-species-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ADVANCED MODULE 6: INSTITUTIONAL DATA SYNTHESIS -->
+    <section class="py-12 px-4 sm:px-6 max-w-7xl mx-auto border-t border-mist-200">
+      <div class="aqua-card p-6 sm:p-8">
+        <span class="font-mono text-xs font-semibold text-water-600 uppercase">06 // Regional Data Synthesis</span>
+        <h3 class="font-display text-2xl font-bold text-water-900 mt-1">How SeaNow Unifies Great Lakes Agencies</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6 text-xs">
+          <div class="p-4 rounded-xl bg-mist-50 border border-mist-200/80">
+            <strong class="text-water-900 text-sm block">Michigan DNR & State Agencies</strong>
+            <p class="text-slate-600 mt-1.5 leading-relaxed">Authoritative regulations and licensing portals distilled into clean pier pinpoints.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-mist-50 border border-mist-200/80">
+            <strong class="text-water-900 text-sm block">Michigan Sea Grant</strong>
+            <p class="text-slate-600 mt-1.5 leading-relaxed">Aquatic ecosystem and Eat Safe Fish toxicology translated into instant consumer verdicts.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-mist-50 border border-mist-200/80">
+            <strong class="text-water-900 text-sm block">Great Lakes Sport & Fishing Council</strong>
+            <p class="text-slate-600 mt-1.5 leading-relaxed">Regional species ID and fishing intelligence unified into a fast, modern interface.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-mist-50 border border-mist-200/80">
+            <strong class="text-water-900 text-sm block">LakeErieFish & Local Guides</strong>
+            <p class="text-slate-600 mt-1.5 leading-relaxed">Expanded beyond single-lake depth to provide standardized utility across all 5 Great Lakes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+  <!-- ================================================================= -->
+  <!-- APPLICATION JAVASCRIPT ENGINE                                     -->
+  <!-- ================================================================= -->
+  <script>
+    // 1. VERIFIED 25 GREAT LAKES PIERS DATABASE
+    const greatLakesSpots = [
+      // LAKE MICHIGAN (6)
+      { id: 1, name: "Grand Haven South Pier (MI)", lake: "MICHIGAN", lat: 43.0577, lng: -86.2573, access: "Railed Concrete Deck", target: "Yellow Perch, Steelhead, Salmon", rig: "Drop-Shot / Heavy Spoon", tip: "Iconic beginner pier with wide paved walkways and nearby bait shops. Stay off during big wave warnings." },
+      { id: 2, name: "Montrose Harbor Horseshoe Pier (IL)", lake: "MICHIGAN", lat: 41.9634, lng: -87.6382, access: "Wide Urban Breakwall", target: "Yellow Perch, Coho Salmon, Bass", rig: "Slip Bobber / Casting Spoon", tip: "Easy parking in Chicago; prime spring coho and autumn perch action right off the wall." },
+      { id: 3, name: "St. Joseph South Pier (MI)", lake: "MICHIGAN", lat: 42.1124, lng: -86.4912, access: "Wide Concrete Navigation Pier", target: "Steelhead, Channel Catfish, Drum", rig: "Bottom Rig / Spawn Sac", tip: "St. Joe river plume attracts baitfish year-round. Use 1 oz sinkers in current." },
+      { id: 4, name: "South Haven South Pier (MI)", lake: "MICHIGAN", lat: 42.4005, lng: -86.2872, access: "Paved Pier & Riverwalk", target: "Yellow Perch, Walleye, Steelhead", rig: "Crappie Rig / Minnows", tip: "Inside channel wall offers calm casting for beginners when the main lake is choppy." },
+      { id: 5, name: "McKinley Marina Breakwall (WI)", lake: "MICHIGAN", lat: 43.0489, lng: -87.8767, access: "Reinforced Harbor Wall", target: "Brown Trout, Coho, Perch", rig: "Little Cleo Spoon / Shiners", tip: "Deep protected Milwaukee harbor basin holds trout nearly 12 months a year." },
+      { id: 6, name: "Sheboygan South Pier (WI)", lake: "MICHIGAN", lat: 43.7486, lng: -87.7011, access: "Paved Breakwall Walkway", target: "King Salmon, Steelhead, Perch", rig: "Glow Spoons / Alewife Cutbait", tip: "Direct access to Sheboygan River staging runs with ample public parking." },
+
+      // LAKE ERIE (6)
+      { id: 7, name: "Catawba Island State Park Pier (OH)", lake: "ERIE", lat: 41.5742, lng: -82.8396, access: "Railed Timber & Concrete Pier", target: "Walleye, Yellow Perch", rig: "Erie Dearie / Emerald Shiners", tip: "Heart of the Western Basin. Protected waters and immediate depth drop-offs." },
+      { id: 8, name: "Edgewater Park Pier (Cleveland, OH)", lake: "ERIE", lat: 41.4883, lng: -81.7410, access: "Lit Concrete Pier with Rails", target: "Walleye, Smallmouth Bass, Perch", rig: "Husky Jerk (Night) / Drop-Shot", tip: "Top night-bite walleye pier in autumn; paved, well-lit, and family accessible." },
+      { id: 9, name: "Huron River Pier & Lighthouse (OH)", lake: "ERIE", lat: 41.4011, lng: -82.5519, access: "Mile-Long Flat Concrete Pier", target: "Walleye, Smallmouth, Catfish", rig: "Jerkbaits / Tube Jigs", tip: "Smooth flat walk ideal for tackle carts; cast river channel edge at dusk." },
+      { id: 10, name: "Presque Isle North Pier (Erie, PA)", lake: "ERIE", lat: 42.1611, lng: -80.0528, access: "Wide Channel Wall", target: "Yellow Perch, Steelhead, Bass", rig: "Live Minnows / Inline Spinner", tip: "Funnel point connecting Presque Isle Bay to open Lake Erie." },
+      { id: 11, name: "Buffalo Harbor State Park Wall (NY)", lake: "ERIE", lat: 42.8471, lng: -78.8681, access: "Paved Promenade & Railed Pier", target: "Smallmouth Bass, Walleye, Perch", rig: "Ned Rig / Drop-Shot", tip: "Modern state park facilities, restrooms, and protected inner harbor casting." },
+      { id: 12, name: "Sterling State Park Pier (Monroe, MI)", lake: "ERIE", lat: 41.9059, lng: -83.3341, access: "Railed Pier & Sheltered Lagoon", target: "Walleye, Black Crappie, Catfish", rig: "Slip Bobber / Crawler Harness", tip: "Protected lagoons allow calm fishing even when Lake Erie winds pick up." },
+
+      // LAKE ONTARIO (5)
+      { id: 13, name: "Oswego West Pierhead (NY)", lake: "ONTARIO", lat: 43.4633, lng: -76.5165, access: "Concrete Riverwalk Wall", target: "Brown Trout, King Salmon, Walleye", rig: "Heavy Casting Spoons / Jerkbait", tip: "Major river outflow drawing massive fall salmon and spring brown trout." },
+      { id: 14, name: "Charlotte Pier at Genesee River (NY)", lake: "ONTARIO", lat: 43.2612, lng: -77.6044, access: "Paved Railed Pier", target: "Smallmouth Bass, Perch, Trout", rig: "3-Way Bottom Rig / Spoons", tip: "Rochester's premier public pier; long flat walkway with safety guardrails." },
+      { id: 15, name: "Olcott Harbor West Pier (NY)", lake: "ONTARIO", lat: 43.3392, lng: -78.7183, access: "Railed Municipal Pier", target: "Chinook Salmon, Steelhead, Perch", rig: "Inline Spinners / Egg Imitations", tip: "Eighteenmile Creek outflow creates a premier fall staging magnet." },
+      { id: 16, name: "Sodus Point Channel Pier (NY)", lake: "ONTARIO", lat: 43.2751, lng: -76.9744, access: "Concrete Lighthouse Pier", target: "Northern Pike, Smallmouth, Perch", rig: "Spinnerbait / Live Shiners", tip: "Fish calm Sodus Bay on the inside or cast lakeside for cruising trout." },
+      { id: 17, name: "Sandy Creek Jetty (Hamlin, NY)", lake: "ONTARIO", lat: 43.3649, lng: -77.9497, access: "Shoreline Breakwater", target: "Brown Trout, Bass, Panfish", rig: "Float & Jig / Spoons", tip: "Clean state park shoreline with shallow sandbars that warm early in spring." },
+
+      // LAKE HURON (4)
+      { id: 18, name: "Tawas Point State Park Pier (MI)", lake: "HURON", lat: 44.2541, lng: -83.4472, access: "Protected Sand Spit & Deck", target: "Smallmouth Bass, Perch, Walleye", rig: "Slip Bobber / Tube Jig", tip: "Protected bay waters stay calm and clear; great for beginner light tackle." },
+      { id: 19, name: "Harbor Beach Breakwall (MI)", lake: "HURON", lat: 43.8447, lng: -82.6433, access: "Protected Harbor Pier", target: "Smallmouth Bass, Brown Trout, Walleye", rig: "Casting Spoons / Drop-Shot", tip: "Massive man-made refuge harbor shields anglers from open Huron swells." },
+      { id: 20, name: "Lexington Harbor Pier (MI)", lake: "HURON", lat: 43.2681, lng: -82.5273, access: "Railed Concrete Pier", target: "Lake Trout, Steelhead, Perch", rig: "Cleo Spoons / Minnow Rigs", tip: "Thumb-region staple with clean footing, bait stores, and easy parking." },
+      { id: 21, name: "Cheboygan River Pierhead (MI)", lake: "HURON", lat: 45.6558, lng: -84.4647, access: "Channel Concrete Pier", target: "Walleye, Smallmouth, Salmon", rig: "Jig & Twister / Spoons", tip: "Steady river current entering the Straits area holds predators all summer." },
+
+      // LAKE SUPERIOR (4)
+      { id: 22, name: "Presque Isle Harbor Pier (Marquette, MI)", lake: "SUPERIOR", lat: 46.5746, lng: -87.3878, access: "Concrete Breakwater", target: "Lake Trout, Coho, Whitefish", rig: "Heavy Silver Spoons / Waxworms", tip: "Deep cold water right off the wall. Bring windproof layers even in July." },
+      { id: 23, name: "Duluth Ship Canal North Pier (MN)", lake: "SUPERIOR", lat: 46.7797, lng: -92.0911, access: "Paved Canal Walkway", target: "Lake Trout, Walleye, Steelhead", rig: "Deep Jigging Spoons", tip: "Fast shipping canal current; watch for freighters and use heavy lead." },
+      { id: 24, name: "Two Harbors Breakwall (MN)", lake: "SUPERIOR", lat: 47.0142, lng: -91.6669, access: "Wide Concrete Breakwater", target: "Lake Trout, Coho, Pink Salmon", rig: "3/4 oz Kastmaster / Looper Bug", tip: "Drops into 40+ feet of water within a single cast from the concrete wall." },
+      { id: 25, name: "Ashland Chequamegon Breakwall (WI)", lake: "SUPERIOR", lat: 46.5983, lng: -90.8753, access: "Bay Shoreline Pier", target: "Smallmouth Bass, Walleye, Brown Trout", rig: "Jerkbaits / Ned Rig", tip: "Shallower, warmer bay water produces world-class smallmouth action." }
+    ];
+
+    // 2. BEGINNER ADVISORY STATE & LOGIC (DISPLAYED ABOVE TOGGLES)
+    const advisoryState = {
+      fish: "Yellow Perch",
+      lake: "Lake Michigan",
+      size: "under14",
+      pop: "general"
+    };
+
+    function renderBeginnerAdvisory() {
+      const { fish, lake, size, pop } = advisoryState;
+      const banner = document.getElementById('beg-advisory-banner');
+      const icon = document.getElementById('beg-adv-icon');
+      const pill = document.getElementById('beg-adv-pill');
+      const summaryTag = document.getElementById('beg-adv-summary-tag');
+      const headline = document.getElementById('beg-adv-headline');
+      const desc = document.getElementById('beg-adv-desc');
+      const prep = document.getElementById('beg-adv-prep');
+
+      const sizeLabels = { under14: 'Under 14"', '14to22': '14"–22"', over22: 'Over 22"' };
+      summaryTag.innerText = `${fish} • ${lake} • ${sizeLabels[size]} • ${pop === 'sensitive' ? 'Kids / Pregnant' : 'General Adult'}`;
+
+      if (fish === "Lake Sturgeon") {
+        banner.className = "p-6 sm:p-8 bg-rose-50 border-b border-rose-200 transition-colors duration-200";
+        icon.className = "w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm";
+        icon.innerText = "!";
+        pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-600 text-white";
+        pill.innerText = "Protected Species";
+        headline.innerText = "Do Not Keep — Immediate Release";
+        desc.innerText = `Lake Sturgeon in ${lake} are a threatened living fossil protected by law. Keep them in the water, unhook gently, and let them swim away.`;
+        prep.innerText = "Never lift sturgeon out onto concrete piers. Cut the line close to the hook if needed.";
+      } else if (fish === "Common Carp" || (pop === "sensitive" && (fish === "Channel Catfish" || fish === "Lake Trout" || size === "over22"))) {
+        banner.className = "p-6 sm:p-8 bg-rose-50 border-b border-rose-200 transition-colors duration-200";
+        icon.className = "w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm";
+        icon.innerText = "✕";
+        pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-600 text-white";
+        pill.innerText = "Do Not Eat";
+        headline.innerText = "Catch & Release Only (0 Meals)";
+        desc.innerText = `In ${lake}, this fish and size bracket carries high levels of legacy PCBs or mercury. Enjoy the catch and release it safely back into the water.`;
+        prep.innerText = "Use wet hands when releasing and wash your hands before eating snacks.";
+      } else if (fish === "Channel Catfish" || fish === "Lake Trout" || fish === "Chinook Salmon" || size === "over22") {
+        banner.className = "p-6 sm:p-8 bg-amber-50 border-b border-amber-200 transition-colors duration-200";
+        icon.className = "w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm";
+        icon.innerText = "!";
+        pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-600 text-white";
+        pill.innerText = "Eat With Caution";
+        headline.innerText = pop === "sensitive" ? "Max 6 Meals Per Year" : "Max 1–2 Meals Per Month";
+        desc.innerText = `Larger predators and fatty species in ${lake} build up more PCBs and mercury over their lifespan. Stick to smaller fish when harvesting for dinner.`;
+        prep.innerText = "Peel off the skin, cut out the dark red side strip and belly fat, and grill on a rack.";
+      } else {
+        banner.className = "p-6 sm:p-8 bg-emerald-50 border-b border-emerald-200 transition-colors duration-200";
+        icon.className = "w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shrink-0 shadow-sm";
+        icon.innerText = "✓";
+        pill.className = "px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-600 text-white";
+        pill.innerText = "Safe to Eat";
+        headline.innerText = pop === "sensitive" ? "Up to 2–4 Meals Per Month" : "Up to 4–8 Meals Per Month";
+        desc.innerText = `${fish} in ${lake} at this size are among the cleanest, safest fish in the basin. Bleed and put straight on ice to keep the meat fresh and safe.`;
+        prep.innerText = "Keep on crushed ice (never a warm stringer) and trim belly fat before cooking.";
+      }
+    }
+
+    window.jumpToFishAdvisory = function(fishName) {
+      advisoryState.fish = fishName;
+      document.querySelectorAll('.fish-toggle').forEach(btn => {
+        if (btn.getAttribute('data-fish') === fishName) {
+          btn.className = "fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-water-600 text-white shadow-sm transition";
+        } else {
+          btn.className = "fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition";
+        }
+      });
+      renderBeginnerAdvisory();
+      document.getElementById('safe-to-eat').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // 3. DUAL KEYLESS MAPS (BEGINNER MAP + ADVANCED GIS MAP)
+    let mapBeginner, begStdLayer, begSatLayer, begMarkers = [];
+    let mapAdvanced, advStdLayer, advSatLayer, advMarkers = [];
+
+    function initBeginnerMap() {
+      if (mapBeginner) return;
+      mapBeginner = L.map('map-beginner', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.5, -83.8], 6);
+
+      begStdLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        className: 'pastel-water-tiles',
+        attribution: '© OpenStreetMap'
+      }).addTo(mapBeginner);
+
+      begSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '© Esri'
+      });
+
+      setTimeout(() => mapBeginner.invalidateSize(), 200);
+      renderBeginnerMarkers("ALL");
+    }
+
+    function updateBeginnerSpotCard(spot) {
+      document.getElementById('beg-spot-lake').innerText = "Lake " + spot.lake.charAt(0) + spot.lake.slice(1).toLowerCase();
+      document.getElementById('beg-spot-name').innerText = spot.name;
+      document.getElementById('beg-spot-tip').innerText = spot.tip;
+      document.getElementById('beg-spot-access').innerText = spot.access;
+      document.getElementById('beg-spot-target').innerText = spot.target;
+      document.getElementById('beg-spot-rig').innerText = spot.rig;
+    }
+
+    function renderBeginnerMarkers(basin = "ALL") {
+      begMarkers.forEach(m => mapBeginner.removeLayer(m));
+      begMarkers = [];
+
+      const filtered = greatLakesSpots.filter(s => basin === "ALL" || s.lake === basin);
+      filtered.forEach((spot, idx) => {
+        const marker = L.circleMarker([spot.lat, spot.lng], {
+          radius: 8,
+          fillColor: "#0284C7",
+          color: "#FFFFFF",
+          weight: 2.5,
+          opacity: 1,
+          fillOpacity: 0.95
+        }).addTo(mapBeginner);
+
+        marker.on('click', () => {
+          updateBeginnerSpotCard(spot);
+          mapBeginner.flyTo([spot.lat, spot.lng], 10, { duration: 0.7 });
+        });
+        marker.bindPopup(`
+          <div class="p-1">
+            <div class="text-[10px] font-bold uppercase text-sky-700">Lake ${spot.lake}</div>
+            <div class="font-bold text-sm text-slate-900">${spot.name}</div>
+            <div class="text-xs text-slate-600 mt-1"><strong>Catch:</strong> ${spot.target}</div>
+          </div>
+        `);
+        begMarkers.push(marker);
+        if (idx === 0) updateBeginnerSpotCard(spot);
+      });
+    }
+
+    window.filterBeginnerMap = function(basin) {
+      document.querySelectorAll('.beg-basin-btn').forEach(btn => {
+        if (btn.getAttribute('data-basin') === basin) {
+          btn.className = "beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-water-600 text-white shadow-sm transition";
+        } else {
+          btn.className = "beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition";
+        }
+      });
+      renderBeginnerMarkers(basin);
+      const centers = {
+        ALL: [44.5, -83.8],
+        SUPERIOR: [47.2, -88.6],
+        MICHIGAN: [43.5, -86.8],
+        HURON: [44.5, -82.8],
+        ERIE: [41.9, -81.3],
+        ONTARIO: [43.5, -77.6]
+      };
+      if (centers[basin]) mapBeginner.flyTo(centers[basin], basin === "ALL" ? 6 : 7, { duration: 0.7 });
+    };
+
+    window.switchBeginnerTile = function(mode) {
+      const btnStd = document.getElementById('beg-map-std');
+      const btnSat = document.getElementById('beg-map-sat');
+      if (mode === 'SAT') {
+        mapBeginner.removeLayer(begStdLayer);
+        begSatLayer.addTo(mapBeginner);
+        btnSat.className = "px-3 py-1 rounded-full bg-water-600 text-white transition";
+        btnStd.className = "px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
+      } else {
+        mapBeginner.removeLayer(begSatLayer);
+        begStdLayer.addTo(mapBeginner);
+        btnStd.className = "px-3 py-1 rounded-full bg-water-600 text-white transition";
+        btnSat.className = "px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
+      }
+    };
+
+    // ADVANCED GIS MAP
+    function initAdvancedMap() {
+      if (mapAdvanced) return;
+      mapAdvanced = L.map('map-advanced', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.6, -84.0], 6);
+
+      advStdLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        className: 'pastel-water-tiles',
+        attribution: '© OpenStreetMap'
+      }).addTo(mapAdvanced);
+
+      advSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 18,
+        attribution: '© Esri'
+      });
+
+      setTimeout(() => mapAdvanced.invalidateSize(), 200);
+      renderAdvancedGIS("ALL");
+    }
+
+    function inspectAdvancedSpot(spotId) {
+      const spot = greatLakesSpots.find(s => s.id === spotId);
+      if (!spot) return;
+      document.getElementById('adv-insp-lake').innerText = "LAKE " + spot.lake;
+      document.getElementById('adv-insp-coords').innerText = `${spot.lat.toFixed(4)}° N, ${Math.abs(spot.lng).toFixed(4)}° W`;
+      document.getElementById('adv-insp-name').innerText = spot.name;
+      document.getElementById('adv-insp-tip').innerText = spot.tip;
+      document.getElementById('adv-insp-target').innerText = spot.target;
+      document.getElementById('adv-insp-rig').innerText = spot.rig;
+      mapAdvanced.flyTo([spot.lat, spot.lng], 11, { duration: 0.7 });
+    }
+
+    function renderAdvancedGIS(basin = "ALL") {
+      advMarkers.forEach(m => mapAdvanced.removeLayer(m));
+      advMarkers = [];
+      const listEl = document.getElementById('adv-pier-list');
+      listEl.innerHTML = "";
+
+      const filtered = greatLakesSpots.filter(s => basin === "ALL" || s.lake === basin);
+      filtered.forEach((spot, idx) => {
+        const marker = L.circleMarker([spot.lat, spot.lng], {
+          radius: 7,
+          fillColor: "#0369A1",
+          color: "#FFFFFF",
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 1
+        }).addTo(mapAdvanced);
+
+        marker.on('click', () => inspectAdvancedSpot(spot.id));
+        marker.bindPopup(`
+          <div class="p-1">
+            <div class="font-mono text-[10px] font-bold text-sky-700">LAKE ${spot.lake}</div>
+            <div class="font-bold text-sm text-slate-900">${spot.name}</div>
+            <div class="text-xs text-slate-600 mt-1"><strong>Rig:</strong> ${spot.rig}</div>
+          </div>
+        `);
+        advMarkers.push(marker);
+
+        const row = document.createElement('button');
+        row.className = "w-full text-left px-4 py-3 hover:bg-white transition flex items-center justify-between gap-2";
+        row.onclick = () => inspectAdvancedSpot(spot.id);
+        row.innerHTML = `
+          <div>
+            <div class="text-xs font-semibold text-water-900"><span class="font-mono text-water-600 mr-1.5">${String(spot.id).padStart(2, '0')}</span>${spot.name}</div>
+            <div class="font-mono text-[10px] text-slate-500 mt-0.5">LAKE ${spot.lake} // ${spot.target}</div>
+          </div>
+          <span class="font-mono text-xs text-water-600">→</span>
+        `;
+        listEl.appendChild(row);
+        if (idx === 0 && basin !== "ALL") inspectAdvancedSpot(spot.id);
+      });
+    }
+
+    window.filterAdvancedBasin = function(basin) {
+      document.querySelectorAll('.adv-basin-pill').forEach(btn => {
+        if (btn.getAttribute('data-adv-basin') === basin) {
+          btn.className = "adv-basin-pill px-3 py-1.5 rounded-lg bg-water-700 text-white transition";
+        } else {
+          btn.className = "adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition";
+        }
+      });
+      renderAdvancedGIS(basin);
+      if (basin === "ALL" && mapAdvanced) mapAdvanced.flyTo([44.6, -84.0], 6, { duration: 0.7 });
+      document.getElementById('adv-gis').scrollIntoView({ behavior: 'smooth' });
+    };
+
+    window.switchAdvancedTile = function(mode) {
+      const btnStd = document.getElementById('adv-map-std');
+      const btnSat = document.getElementById('adv-map-sat');
+      if (mode === 'SAT') {
+        mapAdvanced.removeLayer(advStdLayer);
+        advSatLayer.addTo(mapAdvanced);
+        btnSat.className = "px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition";
+        btnStd.className = "px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
+      } else {
+        mapAdvanced.removeLayer(advSatLayer);
+        advStdLayer.addTo(mapAdvanced);
+        btnStd.className = "px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition";
+        btnSat.className = "px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
+      }
+    };
+
+    // 4. ADVANCED SEASONAL BITE MATRIX
+    const seasonalMatrix = {
+      SPRING: [
+        { code: "Q1-A", title: "Ice-Out Coho & Brown Trout", where: "Southern Michigan & Ontario Piers", time: "06:00 – 10:00 EST", tactic: "Warm river plumes attract baitfish along concrete walls. Cast 2/5 oz silver/blue spoons or suspend spawn sacs under slip floats." },
+        { code: "Q1-B", title: "Western Erie & Saginaw Walleye Run", where: "Catawba, Huron Pier, Sterling Park", time: "19:30 – 01:00 EST", tactic: "Post-spawn walleye patrol shallow rocky riprap after dusk. Slow-retrieve suspending jerkbaits parallel to rocks." },
+        { code: "Q1-C", title: "Pre-Spawn Yellow Perch Schools", where: "Harbor Channels (All 5 Basins)", time: "08:00 – 13:00 EST", tactic: "Perch stage in 15–25 ft channels. Fish vertical double drop-shot rigs baited with live emerald shiners." }
+      ],
+      SUMMER: [
+        { code: "Q2-A", title: "Inshore Smallmouth Bass Blitz", where: "Erie, Huron & Chequamegon Walls", time: "05:30 – 09:30 EST", tactic: "Bass ambush gobies and crayfish along boulders. Hop 1/4 oz tube jigs or Ned rigs tight to bottom rock seams." },
+        { code: "Q2-B", title: "Thermocline Upwelling Salmonids", where: "Lake Michigan & Superior Piers", time: "After Offshore Winds", tactic: "Sustained west/south winds push warm water offshore, bringing 50°F water and King Salmon / Lake Trout into pier casting range." },
+        { code: "Q2-C", title: "Protected Marina Panfish", where: "Tawas, Sodus, Presque Isle Bays", time: "All Day // Shaded Docks", tactic: "High-probability action. Suspend redworms or waxworms 4 feet below a slim float next to shaded pilings." }
+      ],
+      FALL: [
+        { code: "Q3-A", title: "Staging Chinook & Coho Runs", where: "Oswego, Olcott, Sheboygan, Grand Haven", time: "Dusk / Overcast / Night", tactic: "Mature 15–28 lb Kings stage at tributary mouths. Cast heavy glow spoons and carry a long-handled pier net." },
+        { code: "Q3-B", title: "Autumn Jumbo Perch Migration", where: "Montrose, Edgewater, Charlotte Pier", time: "07:30 – 14:00 EST", tactic: "Schooling jumbo perch feed heavily in harbor mouths before winter. Fish double minnow rigs 6 inches off bottom." },
+        { code: "Q3-C", title: "Trophy Night-Bite Pier Walleye", where: "Edgewater, Huron Pier, Buffalo", time: "20:00 – 02:00 EST", tactic: "Big Erie walleye chase gizzard shad along illuminated city breakwalls. Slow-roll floating stickbaits." }
+      ],
+      WINTER: [
+        { code: "Q4-A", title: "Pierhead Lake Whitefish Spawn", where: "Michigan, Huron & Superior Piers", time: "Calm Cold Days (Nov–Jan)", tactic: "Whitefish congregate over rocky pierheads. Jig single waxworms or small gold spoons on 6 lb fluorocarbon." },
+        { code: "Q4-B", title: "Winter Channel Steelhead", where: "St. Joseph, Grand Haven, Oswego", time: "11:00 – 15:30 EST", tactic: "Steelhead hold in ice-free river channels all winter. Drift spawn bags or marabou jigs under a center-pin float." },
+        { code: "Q4-C", title: "Sheltered Bay First-Ice Panfish", where: "Sodus, Presque Isle, Tawas Bays", time: "Dawn & Dusk", tactic: "Once verified 4+ inch clear ice forms in protected marinas, vertical-jig 3mm tungsten teardrops for crappie and perch." }
+      ]
+    };
+
+    window.setAdvSeason = function(season) {
+      document.querySelectorAll('.adv-season-btn').forEach(btn => {
+        if (btn.getAttribute('data-season') === season) {
+          btn.className = "adv-season-btn px-3.5 py-1.5 rounded-lg bg-water-700 text-white transition";
+        } else {
+          btn.className = "adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition";
+        }
+      });
+      const grid = document.getElementById('adv-season-grid');
+      grid.innerHTML = "";
+      seasonalMatrix[season].forEach(item => {
+        grid.innerHTML += `
+          <div class="aqua-card p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between font-mono text-[11px] text-water-600 pb-3 border-b border-mist-100">
+                <span>${item.code}</span>
+                <span class="text-slate-500">${item.where}</span>
+              </div>
+              <h3 class="font-display text-base font-bold text-water-900 mt-3">${item.title}</h3>
+              <p class="text-xs text-slate-600 mt-2 leading-relaxed">${item.tactic}</p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-mist-100 flex items-center justify-between font-mono text-[11px]">
+              <span class="text-slate-400">WINDOW:</span>
+              <span class="text-emerald-700 font-semibold">${item.time}</span>
+            </div>
+          </div>
+        `;
+      });
+    };
+
+    // 5. ALL 25 GREAT LAKES SPECIES DATA (ADVANCED VAULT)
+    const speciesData = [
+      { id: "01", name: "Yellow Perch", tier: "1", lakes: "MI • ER • HU", desc: "Premier beginner pier species. Schools near bottom; firm white fillets.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "02", name: "Walleye", tier: "1", lakes: "ER • HU • ON", desc: "Prized low-light predator. Verify 15\" minimum length; release specimens over 22\".", status: "2–4 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "03", name: "Smallmouth Bass", tier: "1", lakes: "ALL 5 BASINS", desc: "Aggressive breakwall sportfish. Catch-and-release preserves local breeding stock.", status: "SPORT RELEASE", badge: "bg-sky-50 text-water-700 border-sky-200" },
+      { id: "04", name: "Largemouth Bass", tier: "1", lakes: "SHELTERED BAYS", desc: "Inhabits docks and weedbeds in calm bays such as Presque Isle and Sodus.", status: "SPORT RELEASE", badge: "bg-sky-50 text-water-700 border-sky-200" },
+      { id: "05", name: "Bluegill", tier: "1", lakes: "MARINA BASINS", desc: "High-frequency catch for novices using a slip float and redworm near pilings.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "06", name: "Pumpkinseed Sunfish", tier: "1", lakes: "WEEDY HARBORS", desc: "Shallow-water panfish with minimal contaminant bioaccumulation.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "07", name: "Black Crappie", tier: "1", lakes: "INLETS & BAYS", desc: "Schooling spring panfish with paper-thin mouths and clean white meat.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "08", name: "Rock Bass", tier: "1", lakes: "PIER RIPRAP", desc: "Red-eyed ambush panfish holding tight to submerged pier boulders.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+
+      { id: "09", name: "Chinook Salmon", tier: "2", lakes: "MI • HU • ON", desc: "Apex autumn pier runner up to 30 lbs. Skin and trim lateral fat prior to cooking.", status: "TRIM FAT / LIMIT", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "10", name: "Coho Salmon", tier: "2", lakes: "MI • SU • ON", desc: "Aggressive spring and fall runner with lower PCB accumulation than Chinook.", status: "2–4 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "11", name: "Steelhead (Rainbow)", tier: "2", lakes: "RIVER MOUTHS", desc: "Migratory rainbow trout running tributary piers spring through late autumn.", status: "2–4 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "12", name: "Lake Trout", tier: "2", lakes: "SU • MI • HU", desc: "Long-lived deepwater char. High lipid content stores PCBs in fish over 20 inches.", status: "MAX 1 MEAL/MO", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "13", name: "Brown Trout", tier: "2", lakes: "ON • MI • HU", desc: "Inshore predator patrolling harbor walls during early spring ice-out.", status: "1–2 MEALS/MO", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "14", name: "Pink Salmon", tier: "2", lakes: "SU • N. HURON", desc: "Short 2-year lifecycle keeps contaminant concentrations exceptionally low.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "15", name: "Brook Trout (Coaster)", tier: "2", lakes: "LAKE SUPERIOR", desc: "Native migratory char along rocky Superior shorelines; strict conservation limits.", status: "CONSERVATION", badge: "bg-sky-50 text-water-700 border-sky-200" },
+      { id: "16", name: "Lake Whitefish", tier: "2", lakes: "SU • HU • MI", desc: "Premier coldwater table species caught off piers in late autumn on small jigs.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "17", name: "Cisco (Lake Herring)", tier: "2", lakes: "SUPERIOR & DEEP", desc: "Pelagic plankton feeder offering clean, low-contaminant fillets.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+
+      { id: "18", name: "Northern Pike", tier: "3", lakes: "WEEDY BAYS", desc: "Toothy ambush predator. Firm white flesh; requires wire leader and Y-bone removal.", status: "2 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
+      { id: "19", name: "Muskellunge (Muskie)", tier: "3", lakes: "ST. CLAIR • NIAGARA", desc: "Apex trophy predator reaching 50+ inches. Strictly catch-and-release.", status: "TROPHY RELEASE", badge: "bg-sky-50 text-water-700 border-sky-200" },
+      { id: "20", name: "White Bass", tier: "3", lakes: "ERIE & INFLOWS", desc: "Hard-fighting schooling fish during May pier runs. Trim dark lateral strip.", status: "1–2 MEALS/MO", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "21", name: "Freshwater Drum", tier: "3", lakes: "ER • MI • HU", desc: "Deep-bodied bottom fighter common on worm rigs; recommended for sport release.", status: "SPORT RELEASE", badge: "bg-slate-100 text-slate-600 border-slate-200" },
+      { id: "22", name: "Channel Catfish", tier: "3", lakes: "ERIE • SAGINAW", desc: "Benthic scent-feeder whose lipid stores accumulate legacy river PCBs.", status: "MAX 1 MEAL/MO", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "23", name: "Common Carp", tier: "3", lakes: "HARBORS & MARSH", desc: "Benthic feeder stirring industrial sediment; severe PCB advisory across basins.", status: "DO NOT EAT", badge: "bg-rose-50 text-rose-700 border-rose-200" },
+      { id: "24", name: "White Sucker", tier: "3", lakes: "TRIBUTARIES", desc: "Bottom-feeding spring runner with bony flesh and elevated benthic exposure.", status: "ADVISORY", badge: "bg-amber-50 text-amber-700 border-amber-200" },
+      { id: "25", name: "Lake Sturgeon", tier: "3", lakes: "DETROIT • NIAGARA", desc: "Living fossil living up to 100 years. Threatened species; immediate water release.", status: "PROTECTED", badge: "bg-rose-50 text-rose-700 border-rose-200" }
+    ];
+
+    let advCurrentTier = "ALL";
+    function renderAdvSpecies() {
+      const q = document.getElementById('adv-species-search').value.toLowerCase().trim();
+      const grid = document.getElementById('adv-species-grid');
+      grid.innerHTML = "";
+      speciesData
+        .filter(f => (advCurrentTier === "ALL" || f.tier === advCurrentTier) && (f.name.toLowerCase().includes(q) || f.lakes.toLowerCase().includes(q) || f.desc.toLowerCase().includes(q)))
+        .forEach(fish => {
+          grid.innerHTML += `
+            <div class="aqua-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-mist-100">
+                  <span class="font-mono text-[10px] text-slate-400">#${fish.id} // ${fish.lakes}</span>
+                  <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${fish.badge}">${fish.status}</span>
+                </div>
+                <h3 class="font-display text-base font-bold text-water-900 mt-3">${fish.name}</h3>
+                <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${fish.desc}</p>
+              </div>
+            </div>
+          `;
+        });
+    }
+
+    // 6. PAGE SWITCHER (BEGINNER MAIN PAGE <-> ADVANCED PAGE)
+    window.switchPage = function(targetPage, scrollTargetId = null) {
+      const pageBeg = document.getElementById('page-beginner');
+      const pageAdv = document.getElementById('page-advanced');
+      const navBeg = document.getElementById('nav-beginner-links');
+      const navAdv = document.getElementById('nav-advanced-links');
+      const btnHome = document.getElementById('btn-home-tab');
+      const btnAdv = document.getElementById('btn-advanced-tab');
+
+      if (targetPage === 'ADVANCED') {
+        pageBeg.classList.add('hidden');
+        pageAdv.classList.remove('hidden');
+        navBeg.classList.add('md:hidden');
+        navBeg.classList.remove('md:flex');
+        navAdv.classList.remove('md:hidden');
+        navAdv.classList.add('md:flex');
+        btnHome.classList.remove('hidden');
+        btnAdv.classList.add('hidden');
+
+        initAdvancedMap();
+        setTimeout(() => { if (mapAdvanced) mapAdvanced.invalidateSize(); }, 120);
+      } else {
+        pageAdv.classList.add('hidden');
+        pageBeg.classList.remove('hidden');
+        navAdv.classList.add('md:hidden');
+        navAdv.classList.remove('md:flex');
+        navBeg.classList.remove('md:hidden');
+        navBeg.classList.add('md:flex');
+        btnHome.classList.add('hidden');
+        btnAdv.classList.remove('hidden');
+
+        setTimeout(() => { if (mapBeginner) mapBeginner.invalidateSize(); }, 120);
+      }
+
+      if (scrollTargetId) {
+        setTimeout(() => {
+          const el = document.getElementById(scrollTargetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 140);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    // 7. INITIALIZE EVENT LISTENERS ON LOAD
+    document.addEventListener("DOMContentLoaded", function () {
+      initBeginnerMap();
+      renderBeginnerAdvisory();
+      setAdvSeason('SPRING');
+      renderAdvSpecies();
+
+      // Beginner Fish Toggle Buttons
+      document.querySelectorAll('.fish-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.fish-toggle').forEach(b => {
+            b.className = "fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition";
+          });
+          btn.className = "fish-toggle px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-water-600 text-white shadow-sm transition";
+          advisoryState.fish = btn.getAttribute('data-fish');
+          renderBeginnerAdvisory();
+        });
+      });
+
+      // Beginner Lake Toggle Buttons
+      document.querySelectorAll('.lake-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lake-toggle').forEach(b => {
+            b.className = "lake-toggle px-3 py-1.5 rounded-lg text-xs font-medium bg-mist-100 text-water-900 hover:bg-mist-200 transition";
+          });
+          btn.className = "lake-toggle px-3 py-1.5 rounded-lg text-xs font-semibold bg-water-600 text-white transition";
+          advisoryState.lake = btn.getAttribute('data-lake');
+          renderBeginnerAdvisory();
+        });
+      });
+
+      // Beginner Size Toggle Buttons
+      document.querySelectorAll('.size-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.size-toggle').forEach(b => {
+            b.className = "size-toggle flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-water-900 transition";
+          });
+          btn.className = "size-toggle flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-water-900 shadow-sm transition";
+          advisoryState.size = btn.getAttribute('data-size');
+          renderBeginnerAdvisory();
+        });
+      });
+
+      // Beginner Diner Profile Toggle Buttons
+      document.querySelectorAll('.pop-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.pop-toggle').forEach(b => {
+            b.className = "pop-toggle flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-water-900 transition";
+          });
+          btn.className = "pop-toggle flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-water-900 shadow-sm transition";
+          advisoryState.pop = btn.getAttribute('data-pop');
+          renderBeginnerAdvisory();
+        });
+      });
+
+      // Advanced Species Search & Filter
+      document.getElementById('adv-species-search').addEventListener('input', renderAdvSpecies);
+      document.querySelectorAll('.adv-tier-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.adv-tier-btn').forEach(b => {
+            b.className = "adv-tier-btn px-3 py-1 rounded-lg text-slate-600 hover:text-water-900 transition";
+          });
+          btn.className = "adv-tier-btn px-3 py-1 rounded-lg bg-water-700 text-white transition";
+          advCurrentTier = btn.getAttribute('data-tier');
+          renderAdvSpecies();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
