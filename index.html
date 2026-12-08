@@ -290,11 +290,13 @@
       </div>
 
       <!-- Floating Fish Hover Preview Popover -->
-      <div id="fish-hover-preview" class="pointer-events-none fixed z-50 hidden w-56 rounded-2xl bg-white border border-mist-200 shadow-xl p-2.5">
-        <img id="fish-hover-img" src="" alt="" referrerpolicy="no-referrer" class="w-full h-32 object-cover rounded-xl bg-mist-100" />
-        <div class="mt-2 px-1 flex items-center justify-between">
+      <div id="fish-hover-preview" class="pointer-events-none fixed z-50 hidden w-64 rounded-2xl bg-white border border-mist-200 shadow-xl p-2.5">
+        <div class="w-full h-36 rounded-xl bg-white border border-mist-100 overflow-hidden flex items-center justify-center p-1.5">
+          <img id="fish-hover-img" src="" alt="" class="w-full h-full object-contain" />
+        </div>
+        <div class="mt-2 px-1 flex items-center justify-between gap-2">
           <span id="fish-hover-label" class="font-display font-bold text-xs text-water-900"></span>
-          <span class="text-[10px] font-medium text-water-600">Fish Preview</span>
+          <span id="fish-hover-sci" class="text-[10px] italic text-water-600"></span>
         </div>
       </div>
     </section>
@@ -990,25 +992,28 @@
       { id: 25, name: "Ashland Chequamegon Breakwall (WI)", lake: "SUPERIOR", lat: 46.5983, lng: -90.8753, access: "Bay Shoreline Pier", target: "Smallmouth Bass, Walleye, Brown Trout", rig: "Jerkbaits / Ned Rig", tip: "Shallower, warmer bay water produces world-class smallmouth action." }
     ];
 
-    // 2. STEP 1 FISH HOVER PREVIEW IMAGES
-    const fishPreviewImages = {
-      "Yellow Perch": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Perca_flavescens.jpg/640px-Perca_flavescens.jpg",
-      "Walleye": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Sander_vitreus.jpg/640px-Sander_vitreus.jpg",
-      "Bluegill": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Lepomis_macrochirus.jpg/640px-Lepomis_macrochirus.jpg",
-      "Smallmouth Bass": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Micropterus_dolomieu.jpg/640px-Micropterus_dolomieu.jpg",
-      "Coho Salmon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Oncorhynchus_kisutch.jpg/640px-Oncorhynchus_kisutch.jpg",
-      "Chinook Salmon": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Oncorhynchus_tshawytscha.jpg/640px-Oncorhynchus_tshawytscha.jpg",
-      "Lake Trout": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Salvelinus_namaycush.jpg/640px-Salvelinus_namaycush.jpg",
-      "Channel Catfish": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Ictalurus_punctatus.jpg/640px-Ictalurus_punctatus.jpg",
-      "Common Carp": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Cyprinus_carpio.jpg/640px-Cyprinus_carpio.jpg",
-      "Lake Sturgeon": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Acipenser_fulvescens.jpg/640px-Acipenser_fulvescens.jpg"
+    // 2. STEP 1 FISH HOVER PREVIEW (VERIFIED TAXONOMIC SPECIES PHOTOS VIA WIKIPEDIA REST API)
+    const fishSpeciesTaxonomy = {
+      "Yellow Perch":    { sci: "Perca flavescens",          wiki: "Yellow_perch" },
+      "Walleye":         { sci: "Sander vitreus",            wiki: "Walleye" },
+      "Bluegill":        { sci: "Lepomis macrochirus",       wiki: "Bluegill" },
+      "Smallmouth Bass": { sci: "Micropterus dolomieu",      wiki: "Smallmouth_bass" },
+      "Coho Salmon":     { sci: "Oncorhynchus kisutch",      wiki: "Coho_salmon" },
+      "Chinook Salmon":  { sci: "Oncorhynchus tshawytscha",  wiki: "Chinook_salmon" },
+      "Lake Trout":      { sci: "Salvelinus namaycush",      wiki: "Lake_trout" },
+      "Channel Catfish": { sci: "Ictalurus punctatus",       wiki: "Channel_catfish" },
+      "Common Carp":     { sci: "Cyprinus carpio",           wiki: "Common_carp" },
+      "Lake Sturgeon":   { sci: "Acipenser fulvescens",      wiki: "Lake_sturgeon" }
     };
+
+    const resolvedFishPhotos = {};
+    let activeHoverFish = null;
 
     function positionFishPreview(e) {
       const box = document.getElementById('fish-hover-preview');
       const pad = 14;
-      const width = box.offsetWidth || 224;
-      const height = box.offsetHeight || 175;
+      const width = box.offsetWidth || 256;
+      const height = box.offsetHeight || 190;
       let left = e.clientX - width / 2;
       let top = e.clientY - height - pad;
 
@@ -1019,27 +1024,61 @@
       box.style.top = `${top}px`;
     }
 
+    async function fetchSpeciesThumbnail(fishKey) {
+      if (resolvedFishPhotos[fishKey]) return resolvedFishPhotos[fishKey];
+      const spec = fishSpeciesTaxonomy[fishKey];
+      if (!spec) return null;
+      try {
+        const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(spec.wiki)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const thumbUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source) || null;
+        if (thumbUrl) {
+          resolvedFishPhotos[fishKey] = thumbUrl;
+          const pre = new Image();
+          pre.src = thumbUrl;
+        }
+        return thumbUrl;
+      } catch (err) {
+        return null;
+      }
+    }
+
     function initFishHoverPreview() {
       const box = document.getElementById('fish-hover-preview');
       const img = document.getElementById('fish-hover-img');
       const label = document.getElementById('fish-hover-label');
+      const sci = document.getElementById('fish-hover-sci');
+
+      // Pre-fetch all 10 verified taxonomic species photos on page load
+      Object.keys(fishSpeciesTaxonomy).forEach(key => {
+        fetchSpeciesThumbnail(key);
+      });
 
       document.querySelectorAll('.fish-toggle').forEach(btn => {
-        const fishName = btn.getAttribute('data-fish');
-        const imgUrl = fishPreviewImages[fishName];
-        if (!imgUrl) return;
+        const fishKey = btn.getAttribute('data-fish');
+        const spec = fishSpeciesTaxonomy[fishKey];
+        if (!spec) return;
 
-        btn.addEventListener('mouseenter', (e) => {
-          img.src = imgUrl;
-          img.alt = fishName;
+        btn.addEventListener('mouseenter', async (e) => {
+          activeHoverFish = fishKey;
           label.textContent = btn.textContent.trim();
+          sci.textContent = spec.sci;
+          img.removeAttribute('src');
+          img.alt = btn.textContent.trim();
           box.classList.remove('hidden');
           positionFishPreview(e);
+
+          const url = await fetchSpeciesThumbnail(fishKey);
+          if (url && activeHoverFish === fishKey) {
+            img.src = url;
+          }
         });
 
         btn.addEventListener('mousemove', positionFishPreview);
 
         btn.addEventListener('mouseleave', () => {
+          activeHoverFish = null;
           box.classList.add('hidden');
         });
       });
