@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SeaNow — Great Lakes Fishing & Catch Safety Guide</title>
 
   <!-- Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
@@ -51,6 +51,7 @@
       background-color: #F2F8FD;
       color: #0F2940;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
     }
     .water-hero-bg {
       background: linear-gradient(180deg, #D9EEFB 0%, #EAF5FD 55%, #F2F8FD 100%);
@@ -88,9 +89,6 @@
       border-radius: 0.75rem;
       background: #DCEEFB;
     }
-    .pastel-water-tiles {
-      filter: saturate(85%) brightness(102%) contrast(96%);
-    }
     .leaflet-popup-content-wrapper {
       border-radius: 14px;
       border: 1px solid #CFE6F7;
@@ -111,7 +109,7 @@
   <header class="sticky top-0 z-50 glass-nav border-b border-mist-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <!-- Brand -->
-      <button onclick="switchPage('BEGINNER')" class="flex items-center gap-2.5 text-left group">
+      <button type="button" onclick="switchPage('BEGINNER')" class="flex items-center gap-2.5 text-left group">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-water-700 flex items-center justify-center text-white shadow-sm">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 15c2.2 0 2.8-2 5-2s2.8 2 5 2 2.8-2 5-2 2.8 2 3 2M3 10c2.2 0 2.8-2 5-2s2.8 2 5 2 2.8-2 5-2 2.8 2 3 2" />
@@ -143,10 +141,10 @@
 
       <!-- Top Right Controls: Return Home / Advanced Tab -->
       <div class="flex items-center gap-2.5">
-        <button id="btn-home-tab" onclick="switchPage('BEGINNER')" class="hidden px-3.5 py-2 text-xs font-semibold text-water-800 bg-mist-100 hover:bg-mist-200 border border-mist-200 rounded-full transition">
+        <button type="button" id="btn-home-tab" onclick="switchPage('BEGINNER')" class="hidden px-3.5 py-2 text-xs font-semibold text-water-800 bg-mist-100 hover:bg-mist-200 border border-mist-200 rounded-full transition">
           ← Beginner Guide
         </button>
-        <button id="btn-advanced-tab" onclick="switchPage('ADVANCED')" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-water-800 hover:bg-water-900 rounded-full shadow-sm transition flex items-center gap-2">
+        <button type="button" id="btn-advanced-tab" onclick="switchPage('ADVANCED')" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-water-800 hover:bg-water-900 rounded-full shadow-sm transition flex items-center gap-2">
           <span>Advanced</span>
           <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
         </button>
@@ -312,12 +310,12 @@
 
         <!-- Simple Lake Filter Pills -->
         <div class="flex flex-wrap gap-1.5" id="beg-map-filters">
-          <button onclick="filterBeginnerMap('ALL')" data-basin="ALL" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-water-600 text-white shadow-sm transition">All 5 Lakes</button>
-          <button onclick="filterBeginnerMap('MICHIGAN')" data-basin="MICHIGAN" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Michigan</button>
-          <button onclick="filterBeginnerMap('ERIE')" data-basin="ERIE" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Erie</button>
-          <button onclick="filterBeginnerMap('HURON')" data-basin="HURON" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Huron</button>
-          <button onclick="filterBeginnerMap('ONTARIO')" data-basin="ONTARIO" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Ontario</button>
-          <button onclick="filterBeginnerMap('SUPERIOR')" data-basin="SUPERIOR" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Superior</button>
+          <button type="button" onclick="filterBeginnerMap('ALL')" data-basin="ALL" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-water-600 text-white shadow-sm transition">All 5 Lakes</button>
+          <button type="button" onclick="filterBeginnerMap('MICHIGAN')" data-basin="MICHIGAN" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Michigan</button>
+          <button type="button" onclick="filterBeginnerMap('ERIE')" data-basin="ERIE" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Erie</button>
+          <button type="button" onclick="filterBeginnerMap('HURON')" data-basin="HURON" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Huron</button>
+          <button type="button" onclick="filterBeginnerMap('ONTARIO')" data-basin="ONTARIO" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Ontario</button>
+          <button type="button" onclick="filterBeginnerMap('SUPERIOR')" data-basin="SUPERIOR" class="beg-basin-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-white border border-mist-200 text-water-900 hover:bg-mist-100 transition">Superior</button>
         </div>
       </div>
 
@@ -326,8 +324,8 @@
         <div class="lg:col-span-8 relative">
           <div id="map-beginner"></div>
           <div class="absolute top-3 right-3 z-20 flex bg-white/95 backdrop-blur border border-mist-200 rounded-full p-1 text-[11px] font-semibold shadow-sm">
-            <button id="beg-map-std" onclick="switchBeginnerTile('STD')" class="px-3 py-1 rounded-full bg-water-600 text-white transition">Map</button>
-            <button id="beg-map-sat" onclick="switchBeginnerTile('SAT')" class="px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition">Satellite</button>
+            <button type="button" id="beg-map-std" onclick="switchBeginnerTile('STD')" class="px-3 py-1 rounded-full bg-water-600 text-white transition">Map</button>
+            <button type="button" id="beg-map-sat" onclick="switchBeginnerTile('SAT')" class="px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition">Satellite</button>
           </div>
         </div>
 
@@ -362,7 +360,7 @@
 
           <div class="mt-6 pt-4 border-t border-mist-200 flex items-center justify-between text-xs text-slate-500">
             <span>Showing 25 verified public spots</span>
-            <button onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">Full GIS List →</button>
+            <button type="button" onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">Full GIS List →</button>
           </div>
         </div>
       </div>
@@ -376,7 +374,7 @@
           <h2 class="font-display text-3xl font-bold text-water-900 mt-1">6 Most Common Beginner Catches</h2>
           <p class="text-sm text-slate-600 mt-1">Click any fish to instantly check its safety rating at the top.</p>
         </div>
-        <button onclick="switchPage('ADVANCED', 'adv-species')" class="text-sm font-semibold text-water-700 hover:text-water-900 flex items-center gap-1">
+        <button type="button" onclick="switchPage('ADVANCED', 'adv-species')" class="text-sm font-semibold text-water-700 hover:text-water-900 flex items-center gap-1">
           View all 25 Great Lakes species in Advanced <span>→</span>
         </button>
       </div>
@@ -545,19 +543,19 @@
             </p>
 
             <div class="mt-5 space-y-2.5">
-              <a href="https://www.mdnr-elicense.com" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+              <a href="https://www.mdnr-elicense.com" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
                 <span>Michigan DNR License</span>
                 <span class="text-water-600">→</span>
               </a>
-              <a href="https://ohiodnr.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+              <a href="https://ohiodnr.gov" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
                 <span>Ohio DNR License</span>
                 <span class="text-water-600">→</span>
               </a>
-              <a href="https://dnr.wisconsin.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+              <a href="https://dnr.wisconsin.gov" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
                 <span>Wisconsin DNR License</span>
                 <span class="text-water-600">→</span>
               </a>
-              <a href="https://dec.ny.gov" target="_blank" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
+              <a href="https://dec.ny.gov" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-white rounded-xl border border-mist-200 hover:border-water-500 text-sm font-semibold text-water-900 transition">
                 <span>New York DEC License</span>
                 <span class="text-water-600">→</span>
               </a>
@@ -573,7 +571,7 @@
         <div>
           <strong class="text-water-900 font-display text-sm">SeaNow</strong> — Great Lakes Safe Fishing Guide. Always verify local state health notices before eating your catch.
         </div>
-        <button onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">
+        <button type="button" onclick="switchPage('ADVANCED')" class="font-semibold text-water-700 hover:underline">
           Experienced angler? Open the Advanced Terminal →
         </button>
       </div>
@@ -602,14 +600,14 @@
               Full technical GIS pier coordinates, bathymetric shelf breaks, thermocline upwelling mechanics, downrigger/sonar calibration, seasonal migration matrices, and the complete 25-species biological index.
             </p>
           </div>
-          <button onclick="switchPage('BEGINNER')" class="self-start lg:self-end px-5 py-2.5 text-xs font-semibold text-water-900 bg-mist-100 hover:bg-white rounded-full shadow-sm transition shrink-0">
+          <button type="button" onclick="switchPage('BEGINNER')" class="self-start lg:self-end px-5 py-2.5 text-xs font-semibold text-water-900 bg-mist-100 hover:bg-white rounded-full shadow-sm transition shrink-0">
             ← Back to Beginner Main Page
           </button>
         </div>
 
         <!-- 5-BASIN HYDROGRAPHIC STRIP -->
         <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <button onclick="filterAdvancedBasin('SUPERIOR')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+          <button type="button" onclick="filterAdvancedBasin('SUPERIOR')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
             <div class="font-mono text-[10px] text-sky-300">BASIN 01 // OLIGOTROPHIC</div>
             <div class="font-display font-bold text-base text-white mt-1">Lake Superior</div>
             <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
@@ -618,7 +616,7 @@
             </div>
           </button>
 
-          <button onclick="filterAdvancedBasin('MICHIGAN')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+          <button type="button" onclick="filterAdvancedBasin('MICHIGAN')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
             <div class="font-mono text-[10px] text-sky-300">BASIN 02 // SALMONID CORE</div>
             <div class="font-display font-bold text-base text-white mt-1">Lake Michigan</div>
             <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
@@ -627,7 +625,7 @@
             </div>
           </button>
 
-          <button onclick="filterAdvancedBasin('HURON')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+          <button type="button" onclick="filterAdvancedBasin('HURON')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
             <div class="font-mono text-[10px] text-sky-300">BASIN 03 // 30K ISLANDS</div>
             <div class="font-display font-bold text-base text-white mt-1">Lake Huron</div>
             <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
@@ -636,7 +634,7 @@
             </div>
           </button>
 
-          <button onclick="filterAdvancedBasin('ERIE')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
+          <button type="button" onclick="filterAdvancedBasin('ERIE')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition">
             <div class="font-mono text-[10px] text-sky-300">BASIN 04 // WALLEYE CAPITAL</div>
             <div class="font-display font-bold text-base text-white mt-1">Lake Erie</div>
             <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
@@ -645,7 +643,7 @@
             </div>
           </button>
 
-          <button onclick="filterAdvancedBasin('ONTARIO')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition col-span-2 sm:col-span-1">
+          <button type="button" onclick="filterAdvancedBasin('ONTARIO')" class="bg-white/10 hover:bg-white/15 border border-white/15 rounded-xl p-4 text-left transition col-span-2 sm:col-span-1">
             <div class="font-mono text-[10px] text-sky-300">BASIN 05 // TROPHY TRIBS</div>
             <div class="font-display font-bold text-base text-white mt-1">Lake Ontario</div>
             <div class="font-mono text-[11px] text-sky-100/75 mt-2 flex justify-between">
@@ -665,12 +663,12 @@
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">25-Station Basin GIS Console</h2>
         </div>
         <div class="inline-flex flex-wrap bg-white p-1 rounded-xl border border-mist-200 text-xs font-semibold shadow-sm">
-          <button onclick="filterAdvancedBasin('ALL')" data-adv-basin="ALL" class="adv-basin-pill px-3 py-1.5 rounded-lg bg-water-700 text-white transition">All (25)</button>
-          <button onclick="filterAdvancedBasin('SUPERIOR')" data-adv-basin="SUPERIOR" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Superior</button>
-          <button onclick="filterAdvancedBasin('MICHIGAN')" data-adv-basin="MICHIGAN" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Michigan</button>
-          <button onclick="filterAdvancedBasin('HURON')" data-adv-basin="HURON" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Huron</button>
-          <button onclick="filterAdvancedBasin('ERIE')" data-adv-basin="ERIE" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Erie</button>
-          <button onclick="filterAdvancedBasin('ONTARIO')" data-adv-basin="ONTARIO" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Ontario</button>
+          <button type="button" onclick="filterAdvancedBasin('ALL')" data-adv-basin="ALL" class="adv-basin-pill px-3 py-1.5 rounded-lg bg-water-700 text-white transition">All (25)</button>
+          <button type="button" onclick="filterAdvancedBasin('SUPERIOR')" data-adv-basin="SUPERIOR" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Superior</button>
+          <button type="button" onclick="filterAdvancedBasin('MICHIGAN')" data-adv-basin="MICHIGAN" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Michigan</button>
+          <button type="button" onclick="filterAdvancedBasin('HURON')" data-adv-basin="HURON" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Huron</button>
+          <button type="button" onclick="filterAdvancedBasin('ERIE')" data-adv-basin="ERIE" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Erie</button>
+          <button type="button" onclick="filterAdvancedBasin('ONTARIO')" data-adv-basin="ONTARIO" class="adv-basin-pill px-3 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Ontario</button>
         </div>
       </div>
 
@@ -678,8 +676,8 @@
         <div class="lg:col-span-8 relative border-b lg:border-b-0 lg:border-r border-mist-200 p-3 bg-white">
           <div id="map-advanced"></div>
           <div class="absolute top-6 right-6 z-20 flex bg-white/95 backdrop-blur border border-mist-200 rounded-full p-1 text-[11px] font-mono shadow-sm">
-            <button id="adv-map-std" onclick="switchAdvancedTile('STD')" class="px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition">HYDRO MAP</button>
-            <button id="adv-map-sat" onclick="switchAdvancedTile('SAT')" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition">SATELLITE</button>
+            <button type="button" id="adv-map-std" onclick="switchAdvancedTile('STD')" class="px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition">HYDRO MAP</button>
+            <button type="button" id="adv-map-sat" onclick="switchAdvancedTile('SAT')" class="px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition">SATELLITE</button>
           </div>
         </div>
 
@@ -830,10 +828,10 @@
           <h2 class="font-display text-2xl sm:text-3xl font-bold text-water-900 mt-1">Quarterly Great Lakes Bite Matrix</h2>
         </div>
         <div class="inline-flex bg-white p-1 rounded-xl border border-mist-200 text-xs font-semibold shadow-sm">
-          <button onclick="setAdvSeason('SPRING')" data-season="SPRING" class="adv-season-btn px-3.5 py-1.5 rounded-lg bg-water-700 text-white transition">Spring</button>
-          <button onclick="setAdvSeason('SUMMER')" data-season="SUMMER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Summer</button>
-          <button onclick="setAdvSeason('FALL')" data-season="FALL" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Fall</button>
-          <button onclick="setAdvSeason('WINTER')" data-season="WINTER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Winter</button>
+          <button type="button" onclick="setAdvSeason('SPRING')" data-season="SPRING" class="adv-season-btn px-3.5 py-1.5 rounded-lg bg-water-700 text-white transition">Spring</button>
+          <button type="button" onclick="setAdvSeason('SUMMER')" data-season="SUMMER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Summer</button>
+          <button type="button" onclick="setAdvSeason('FALL')" data-season="FALL" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Fall</button>
+          <button type="button" onclick="setAdvSeason('WINTER')" data-season="WINTER" class="adv-season-btn px-3.5 py-1.5 rounded-lg text-slate-600 hover:text-water-900 transition">Winter</button>
         </div>
       </div>
       <div id="adv-season-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
@@ -996,45 +994,57 @@
     const fishPreviewMedia = {
       "Yellow Perch": {
         sci: "Perca flavescens",
-        url: "https://upload.wikimedia.org/wikipedia/commons/7/7f/YellowPerch.jpg"
+        wiki: "Yellow_perch",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Yellow_Perch_(Perca_flavescens).jpg?width=480"
       },
       "Walleye": {
         sci: "Sander vitreus",
-        url: "https://upload.wikimedia.org/wikipedia/commons/9/96/sander_vitreus.jpg"
+        wiki: "Walleye",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Walleye_(Sander_vitreus).jpg?width=480"
       },
       "Bluegill": {
         sci: "Lepomis macrochirus",
-        url: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Bluegill_fish_underwater.jpg"
+        wiki: "Bluegill",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Bluegill_(Lepomis_macrochirus).jpg?width=480"
       },
       "Smallmouth Bass": {
         sci: "Micropterus dolomieu",
-        url: "https://upload.wikimedia.org/wikipedia/commons/b/b7/smallmouth_bass.jpg"
+        wiki: "Smallmouth_bass",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Smallmouth_Bass_(49561724026).jpg?width=480"
       },
       "Coho Salmon": {
         sci: "Oncorhynchus kisutch",
-        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Coho_salmon.jpg?width=480"
+        wiki: "Coho_salmon",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Coho_Underwater_(49646103547).jpg?width=480"
       },
       "Chinook Salmon": {
         sci: "Oncorhynchus tshawytscha",
-        url: "https://upload.wikimedia.org/wikipedia/commons/4/4a/Chinook_salmon_%2832849474990%29.jpg"
+        wiki: "Chinook_salmon",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Chinook_salmon,_Oncorhynchus_tshawytscha.jpg?width=480"
       },
       "Lake Trout": {
         sci: "Salvelinus namaycush",
-        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_Trout_GLERL.jpg?width=480"
+        wiki: "Lake_trout",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_trout_fish_in_hands_salvelinus_namaycush.jpg?width=480"
       },
       "Channel Catfish": {
         sci: "Ictalurus punctatus",
-        url: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ictalurus_punctatus.jpg"
+        wiki: "Channel_catfish",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Channel_catfish_(Ictalurus_punctatus).jpg?width=480"
       },
       "Common Carp": {
         sci: "Cyprinus carpio",
-        url: "https://upload.wikimedia.org/wikipedia/commons/a/a8/Common_carp.jpg"
+        wiki: "Common_carp",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Common_Carp_(Cyprinus_carpio)_(51022534501).jpg?width=480"
       },
       "Lake Sturgeon": {
         sci: "Acipenser fulvescens",
-        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lake_sturgeon.jpg?width=480"
+        wiki: "Lake_sturgeon",
+        url: "https://commons.wikimedia.org/wiki/Special:FilePath/Juvenile_Lake_Sturgeon_(Acipenser_fulvescens).jpg?width=480"
       }
     };
+
+    const wikiFallbackCache = {};
 
     function positionFishPreview(e) {
       const box = document.getElementById('fish-hover-preview');
@@ -1056,12 +1066,28 @@
       const img = document.getElementById('fish-hover-img');
       const label = document.getElementById('fish-hover-label');
       const sci = document.getElementById('fish-hover-sci');
+      let currentFishKey = null;
 
-      // Preload all 10 verified species photos quietly for instant hover
-      Object.values(fishPreviewMedia).forEach(entry => {
-        const pre = new Image();
-        pre.referrerPolicy = "no-referrer";
-        pre.src = entry.url;
+      // Fallback to Wikipedia's verified species summary image if a direct image fails
+      img.addEventListener('error', async () => {
+        const key = currentFishKey;
+        if (!key || !fishPreviewMedia[key] || img.dataset.fallbackTried === key) return;
+        img.dataset.fallbackTried = key;
+
+        if (wikiFallbackCache[key]) {
+          img.src = wikiFallbackCache[key];
+          return;
+        }
+        try {
+          const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(fishPreviewMedia[key].wiki)}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const fallbackUrl = (data.thumbnail && data.thumbnail.source) || (data.originalimage && data.originalimage.source);
+          if (fallbackUrl) {
+            wikiFallbackCache[key] = fallbackUrl;
+            if (currentFishKey === key) img.src = fallbackUrl;
+          }
+        } catch (err) {}
       });
 
       document.querySelectorAll('.fish-toggle').forEach(btn => {
@@ -1069,8 +1095,11 @@
         const media = fishPreviewMedia[fishKey];
         if (!media) return;
 
-        btn.addEventListener('mouseenter', (e) => {
-          img.src = media.url;
+        btn.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return;
+          currentFishKey = fishKey;
+          img.dataset.fallbackTried = "";
+          img.src = wikiFallbackCache[fishKey] || media.url;
           img.alt = btn.textContent.trim();
           label.textContent = btn.textContent.trim();
           sci.textContent = media.sci;
@@ -1078,12 +1107,20 @@
           positionFishPreview(e);
         });
 
-        btn.addEventListener('mousemove', positionFishPreview);
+        btn.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'touch') return;
+          positionFishPreview(e);
+        });
 
-        btn.addEventListener('mouseleave', () => {
+        btn.addEventListener('pointerleave', () => {
+          currentFishKey = null;
           box.classList.add('hidden');
         });
       });
+
+      // Ensure popup never stays stuck on scroll or mobile touch
+      window.addEventListener('scroll', () => box.classList.add('hidden'), { passive: true });
+      window.addEventListener('touchstart', () => box.classList.add('hidden'), { passive: true });
     }
 
     // 3. BEGINNER ADVISORY STATE & LOGIC (DISPLAYED ABOVE TOGGLES)
@@ -1159,7 +1196,10 @@
       document.getElementById('safe-to-eat').scrollIntoView({ behavior: 'smooth' });
     };
 
-    // 4. DUAL KEYLESS MAPS (BEGINNER MAP + ADVANCED GIS MAP)
+    // 4. DUAL KEYLESS MAPS (ESRI STREET & SATELLITE — WORKS ON SAFARI & CHROME)
+    const ESRI_STREET_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+    const ESRI_SAT_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+
     let mapBeginner, begStdLayer, begSatLayer, begMarkers = [];
     let mapAdvanced, advStdLayer, advSatLayer, advMarkers = [];
 
@@ -1167,19 +1207,19 @@
       if (mapBeginner) return;
       mapBeginner = L.map('map-beginner', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.5, -83.8], 6);
 
-      begStdLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        subdomains: 'abcd',
-        className: 'pastel-water-tiles',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      begStdLayer = L.tileLayer(ESRI_STREET_URL, {
+        maxZoom: 18,
+        maxNativeZoom: 18,
+        attribution: '&copy; Esri'
       }).addTo(mapBeginner);
 
-      begSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      begSatLayer = L.tileLayer(ESRI_SAT_URL, {
         maxZoom: 18,
-        attribution: '© Esri'
+        maxNativeZoom: 18,
+        attribution: '&copy; Esri'
       });
 
-      setTimeout(() => mapBeginner.invalidateSize(), 200);
+      setTimeout(() => mapBeginner.invalidateSize(), 250);
       renderBeginnerMarkers("ALL");
     }
 
@@ -1247,13 +1287,13 @@
       const btnStd = document.getElementById('beg-map-std');
       const btnSat = document.getElementById('beg-map-sat');
       if (mode === 'SAT') {
-        mapBeginner.removeLayer(begStdLayer);
-        begSatLayer.addTo(mapBeginner);
+        if (mapBeginner.hasLayer(begStdLayer)) mapBeginner.removeLayer(begStdLayer);
+        if (!mapBeginner.hasLayer(begSatLayer)) begSatLayer.addTo(mapBeginner);
         btnSat.className = "px-3 py-1 rounded-full bg-water-600 text-white transition";
         btnStd.className = "px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
       } else {
-        mapBeginner.removeLayer(begSatLayer);
-        begStdLayer.addTo(mapBeginner);
+        if (mapBeginner.hasLayer(begSatLayer)) mapBeginner.removeLayer(begSatLayer);
+        if (!mapBeginner.hasLayer(begStdLayer)) begStdLayer.addTo(mapBeginner);
         btnStd.className = "px-3 py-1 rounded-full bg-water-600 text-white transition";
         btnSat.className = "px-3 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
       }
@@ -1264,19 +1304,19 @@
       if (mapAdvanced) return;
       mapAdvanced = L.map('map-advanced', { minZoom: 5, maxZoom: 17, scrollWheelZoom: false }).setView([44.6, -84.0], 6);
 
-      advStdLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        subdomains: 'abcd',
-        className: 'pastel-water-tiles',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      advStdLayer = L.tileLayer(ESRI_STREET_URL, {
+        maxZoom: 18,
+        maxNativeZoom: 18,
+        attribution: '&copy; Esri'
       }).addTo(mapAdvanced);
 
-      advSatLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      advSatLayer = L.tileLayer(ESRI_SAT_URL, {
         maxZoom: 18,
-        attribution: '© Esri'
+        maxNativeZoom: 18,
+        attribution: '&copy; Esri'
       });
 
-      setTimeout(() => mapAdvanced.invalidateSize(), 200);
+      setTimeout(() => mapAdvanced.invalidateSize(), 250);
       renderAdvancedGIS("ALL");
     }
 
@@ -1320,6 +1360,7 @@
         advMarkers.push(marker);
 
         const row = document.createElement('button');
+        row.type = 'button';
         row.className = "w-full text-left px-4 py-3 hover:bg-white transition flex items-center justify-between gap-2";
         row.onclick = () => inspectAdvancedSpot(spot.id);
         row.innerHTML = `
@@ -1351,13 +1392,13 @@
       const btnStd = document.getElementById('adv-map-std');
       const btnSat = document.getElementById('adv-map-sat');
       if (mode === 'SAT') {
-        mapAdvanced.removeLayer(advStdLayer);
-        advSatLayer.addTo(mapAdvanced);
+        if (mapAdvanced.hasLayer(advStdLayer)) mapAdvanced.removeLayer(advStdLayer);
+        if (!mapAdvanced.hasLayer(advSatLayer)) advSatLayer.addTo(mapAdvanced);
         btnSat.className = "px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition";
         btnStd.className = "px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
       } else {
-        mapAdvanced.removeLayer(advSatLayer);
-        advStdLayer.addTo(mapAdvanced);
+        if (mapAdvanced.hasLayer(advSatLayer)) mapAdvanced.removeLayer(advSatLayer);
+        if (!mapAdvanced.hasLayer(advStdLayer)) advStdLayer.addTo(mapAdvanced);
         btnStd.className = "px-2.5 py-1 rounded-full bg-water-700 text-white font-semibold transition";
         btnSat.className = "px-2.5 py-1 rounded-full text-slate-600 hover:text-water-900 transition";
       }
@@ -1491,7 +1532,7 @@
         btnAdv.classList.add('hidden');
 
         initAdvancedMap();
-        setTimeout(() => { if (mapAdvanced) mapAdvanced.invalidateSize(); }, 120);
+        setTimeout(() => { if (mapAdvanced) mapAdvanced.invalidateSize(); }, 150);
       } else {
         pageAdv.classList.add('hidden');
         pageBeg.classList.remove('hidden');
@@ -1502,18 +1543,30 @@
         btnHome.classList.add('hidden');
         btnAdv.classList.remove('hidden');
 
-        setTimeout(() => { if (mapBeginner) mapBeginner.invalidateSize(); }, 120);
+        setTimeout(() => { if (mapBeginner) mapBeginner.invalidateSize(); }, 150);
       }
 
       if (scrollTargetId) {
         setTimeout(() => {
           const el = document.getElementById(scrollTargetId);
           if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }, 140);
+        }, 160);
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
+
+    // Keep Leaflet maps sized cleanly on Safari/Chrome resize & mobile rotation
+    function refreshVisibleMaps() {
+      setTimeout(() => {
+        if (mapBeginner && !document.getElementById('page-beginner').classList.contains('hidden')) {
+          mapBeginner.invalidateSize();
+        }
+        if (mapAdvanced && !document.getElementById('page-advanced').classList.contains('hidden')) {
+          mapAdvanced.invalidateSize();
+        }
+      }, 200);
+    }
 
     // 8. INITIALIZE EVENT LISTENERS ON LOAD
     document.addEventListener("DOMContentLoaded", function () {
@@ -1522,6 +1575,9 @@
       initFishHoverPreview();
       setAdvSeason('SPRING');
       renderAdvSpecies();
+
+      window.addEventListener('resize', refreshVisibleMaps);
+      window.addEventListener('orientationchange', refreshVisibleMaps);
 
       // Beginner Fish Toggle Buttons
       document.querySelectorAll('.fish-toggle').forEach(btn => {
