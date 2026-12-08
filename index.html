@@ -196,7 +196,7 @@
         <span class="text-xs font-bold uppercase tracking-widest text-water-600">Step 1 • Eat Safe Fish Checker</span>
         <h2 class="font-display text-3xl sm:text-4xl font-bold text-water-900 mt-1">Is Your Catch Safe to Eat?</h2>
         <p class="text-sm sm:text-base text-slate-600 mt-2">
-          Tap the options below—your live safety guideline updates immediately right at the top.
+          Hover over a fish to preview it, or tap the options below—your live safety guideline updates immediately right at the top.
         </p>
       </div>
 
@@ -286,6 +286,15 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Floating Fish Hover Preview Popover -->
+      <div id="fish-hover-preview" class="pointer-events-none fixed z-50 hidden w-56 rounded-2xl bg-white border border-mist-200 shadow-xl p-2.5">
+        <img id="fish-hover-img" src="" alt="" referrerpolicy="no-referrer" class="w-full h-32 object-cover rounded-xl bg-mist-100" />
+        <div class="mt-2 px-1 flex items-center justify-between">
+          <span id="fish-hover-label" class="font-display font-bold text-xs text-water-900"></span>
+          <span class="text-[10px] font-medium text-water-600">Fish Preview</span>
         </div>
       </div>
     </section>
@@ -981,7 +990,62 @@
       { id: 25, name: "Ashland Chequamegon Breakwall (WI)", lake: "SUPERIOR", lat: 46.5983, lng: -90.8753, access: "Bay Shoreline Pier", target: "Smallmouth Bass, Walleye, Brown Trout", rig: "Jerkbaits / Ned Rig", tip: "Shallower, warmer bay water produces world-class smallmouth action." }
     ];
 
-    // 2. BEGINNER ADVISORY STATE & LOGIC (DISPLAYED ABOVE TOGGLES)
+    // 2. STEP 1 FISH HOVER PREVIEW IMAGES
+    const fishPreviewImages = {
+      "Yellow Perch": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Perca_flavescens.jpg/640px-Perca_flavescens.jpg",
+      "Walleye": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Sander_vitreus.jpg/640px-Sander_vitreus.jpg",
+      "Bluegill": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Lepomis_macrochirus.jpg/640px-Lepomis_macrochirus.jpg",
+      "Smallmouth Bass": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/88/Micropterus_dolomieu.jpg/640px-Micropterus_dolomieu.jpg",
+      "Coho Salmon": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8a/Oncorhynchus_kisutch.jpg/640px-Oncorhynchus_kisutch.jpg",
+      "Chinook Salmon": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Oncorhynchus_tshawytscha.jpg/640px-Oncorhynchus_tshawytscha.jpg",
+      "Lake Trout": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Salvelinus_namaycush.jpg/640px-Salvelinus_namaycush.jpg",
+      "Channel Catfish": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Ictalurus_punctatus.jpg/640px-Ictalurus_punctatus.jpg",
+      "Common Carp": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Cyprinus_carpio.jpg/640px-Cyprinus_carpio.jpg",
+      "Lake Sturgeon": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Acipenser_fulvescens.jpg/640px-Acipenser_fulvescens.jpg"
+    };
+
+    function positionFishPreview(e) {
+      const box = document.getElementById('fish-hover-preview');
+      const pad = 14;
+      const width = box.offsetWidth || 224;
+      const height = box.offsetHeight || 175;
+      let left = e.clientX - width / 2;
+      let top = e.clientY - height - pad;
+
+      left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+      if (top < 12) top = e.clientY + pad;
+
+      box.style.left = `${left}px`;
+      box.style.top = `${top}px`;
+    }
+
+    function initFishHoverPreview() {
+      const box = document.getElementById('fish-hover-preview');
+      const img = document.getElementById('fish-hover-img');
+      const label = document.getElementById('fish-hover-label');
+
+      document.querySelectorAll('.fish-toggle').forEach(btn => {
+        const fishName = btn.getAttribute('data-fish');
+        const imgUrl = fishPreviewImages[fishName];
+        if (!imgUrl) return;
+
+        btn.addEventListener('mouseenter', (e) => {
+          img.src = imgUrl;
+          img.alt = fishName;
+          label.textContent = btn.textContent.trim();
+          box.classList.remove('hidden');
+          positionFishPreview(e);
+        });
+
+        btn.addEventListener('mousemove', positionFishPreview);
+
+        btn.addEventListener('mouseleave', () => {
+          box.classList.add('hidden');
+        });
+      });
+    }
+
+    // 3. BEGINNER ADVISORY STATE & LOGIC (DISPLAYED ABOVE TOGGLES)
     const advisoryState = {
       fish: "Yellow Perch",
       lake: "Lake Michigan",
@@ -1054,7 +1118,7 @@
       document.getElementById('safe-to-eat').scrollIntoView({ behavior: 'smooth' });
     };
 
-    // 3. DUAL KEYLESS MAPS (BEGINNER MAP + ADVANCED GIS MAP)
+    // 4. DUAL KEYLESS MAPS (BEGINNER MAP + ADVANCED GIS MAP)
     let mapBeginner, begStdLayer, begSatLayer, begMarkers = [];
     let mapAdvanced, advStdLayer, advSatLayer, advMarkers = [];
 
@@ -1256,7 +1320,7 @@
       }
     };
 
-    // 4. ADVANCED SEASONAL BITE MATRIX
+    // 5. ADVANCED SEASONAL BITE MATRIX
     const seasonalMatrix = {
       SPRING: [
         { code: "Q1-A", title: "Ice-Out Coho & Brown Trout", where: "Southern Michigan & Ontario Piers", time: "06:00 – 10:00 EST", tactic: "Warm river plumes attract baitfish along concrete walls. Cast 2/5 oz silver/blue spoons or suspend spawn sacs under slip floats." },
@@ -1310,7 +1374,7 @@
       });
     };
 
-    // 5. ALL 25 GREAT LAKES SPECIES DATA (ADVANCED VAULT)
+    // 6. ALL 25 GREAT LAKES SPECIES DATA (ADVANCED VAULT)
     const speciesData = [
       { id: "01", name: "Yellow Perch", tier: "1", lakes: "MI • ER • HU", desc: "Premier beginner pier species. Schools near bottom; firm white fillets.", status: "4–8 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
       { id: "02", name: "Walleye", tier: "1", lakes: "ER • HU • ON", desc: "Prized low-light predator. Verify 15\" minimum length; release specimens over 22\".", status: "2–4 MEALS/MO", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" },
@@ -1364,7 +1428,7 @@
         });
     }
 
-    // 6. PAGE SWITCHER (BEGINNER MAIN PAGE <-> ADVANCED PAGE)
+    // 7. PAGE SWITCHER (BEGINNER MAIN PAGE <-> ADVANCED PAGE)
     window.switchPage = function(targetPage, scrollTargetId = null) {
       const pageBeg = document.getElementById('page-beginner');
       const pageAdv = document.getElementById('page-advanced');
@@ -1408,10 +1472,11 @@
       }
     };
 
-    // 7. INITIALIZE EVENT LISTENERS ON LOAD
+    // 8. INITIALIZE EVENT LISTENERS ON LOAD
     document.addEventListener("DOMContentLoaded", function () {
       initBeginnerMap();
       renderBeginnerAdvisory();
+      initFishHoverPreview();
       setAdvSeason('SPRING');
       renderAdvSpecies();
 
